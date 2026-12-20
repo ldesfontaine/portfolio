@@ -1,78 +1,83 @@
 /**
  * Textes des schémas de la Note Homelab (src/content/notes/homelab-presentation.mdx).
  *
- * Règle de publication : uniquement des noms de zones génériques. Aucune
- * adresse IP, aucun sous-réseau, aucun numéro de VLAN, aucun port, aucun nom
- * DNS interne ni nom de machine.
+ * Règle de publication : des schémas de principe. Aucune adresse IP, aucun
+ * sous-réseau, aucun numéro de VLAN, aucun port, aucun nom DNS interne ni nom
+ * de machine.
  */
 
-export type ZoneId = "admin" | "postes" | "services" | "lab" | "dmz";
+export type ScenarioId = "vpn" | "local" | "lateral" | "scan";
 
-export const zones: { id: ZoneId; name: string; role: string }[] = [
-  { id: "admin", name: "Administration", role: "pare-feu, switch, hyperviseur" },
-  { id: "postes", name: "Postes", role: "appareils du foyer" },
-  { id: "services", name: "Services", role: "machines virtuelles" },
-  { id: "lab", name: "Lab", role: "tests jetables, isolé" },
-  { id: "dmz", name: "DMZ", role: "vide pour l'instant" },
-];
-
-export type ScenarioId = "vpn" | "poste" | "lateral" | "scan";
+/** Résultat d'un contrôle du pare-feu : validé, refusé ou sans objet pour ce trajet. */
+export type Check = "pass" | "block" | "skip";
 
 export type Scenario = {
   id: ScenarioId;
   /** Libellé de l'onglet. */
   label: string;
-  title: string;
+  origin: { name: string; detail: string };
+  /** Résultat des trois contrôles du pare-feu, dans l'ordre de `firewallChecks`. */
+  checks: [Check, Check, Check];
   verdict: "pass" | "block";
   steps: string[];
   /** Étape finale d'un flux bloqué, affichée avec une croix. */
   blockedAt?: string;
 };
 
+/** Ce que fait le pare-feu, dans l'ordre, pour chaque paquet. */
+export const firewallChecks = [
+  { question: "Qui es-tu ?", detail: "clé du tunnel VPN" },
+  { question: "D'où vers où ?", detail: "règle entre zones" },
+  { question: "Décision", detail: "laisser passer ou couper" },
+];
+
+/** Schéma de principe : aucune zone, machine ni règle réelle n'y figure. */
 export const scenarios: Scenario[] = [
   {
     id: "vpn",
     label: "Dehors, en VPN",
-    title: "Appareil nomade → Services",
+    origin: { name: "Appareil autorisé", detail: "hors de la maison" },
+    checks: ["pass", "pass", "pass"],
     verdict: "pass",
     steps: [
-      "L'appareil chiffre le paquet avec sa clé WireGuard et l'envoie à l'adresse publique de la maison.",
-      "La box ne redirige qu'un seul port UDP, celui de WireGuard, vers OPNsense.",
-      "OPNsense vérifie la clé du pair et son adresse autorisée, puis déchiffre.",
-      "La règle de l'interface VPN autorise la zone Services : le paquet y est routé.",
+      "Le paquet arrive chiffré, par le tunnel VPN.",
+      "Le pare-feu vérifie la clé de l'appareil : il sait qui parle.",
+      "Une règle autorise cet appareil à joindre la zone du service.",
+      "Le paquet est livré au service.",
     ],
   },
   {
-    id: "poste",
-    label: "Poste d'admin → Services",
-    title: "Poste d'administration en câble → Services",
+    id: "local",
+    label: "Zone locale → service",
+    origin: { name: "Appareil local", detail: "dans une zone de la maison" },
+    checks: ["skip", "pass", "pass"],
     verdict: "pass",
     steps: [
-      "Le poste d'administration, branché en câble, émet depuis la zone Postes.",
-      "Le switch étiquette le paquet avec sa zone et le remonte à OPNsense par le trunk.",
-      "Une règle n'autorise que ce poste, en câble, à joindre Services.",
-      "Le paquet redescend vers la VM de travail.",
+      "Le paquet part d'une zone locale : pas de tunnel, c'est sa zone d'origine qui l'identifie.",
+      "Pour changer de zone, il passe obligatoirement par le pare-feu.",
+      "Une règle autorise cette zone à joindre le service : le paquet passe.",
     ],
   },
   {
     id: "lateral",
-    label: "Services → Administration",
-    title: "Une zone qui tente d'en joindre une autre",
+    label: "Zone isolée → administration",
+    origin: { name: "Machine isolée", detail: "zone sans droit d'accès" },
+    checks: ["skip", "block", "block"],
     verdict: "block",
     steps: [
-      "Une machine de la zone Services tente de joindre l'administration.",
-      "Le paquet remonte à OPNsense, seul point de passage entre les zones.",
+      "Une machine tente de joindre l'administration depuis une autre zone.",
+      "Le pare-feu cherche une règle entre ces deux zones.",
     ],
-    blockedAt: "Aucune règle ne l'autorise : la zone Services n'a droit qu'à Internet. Le paquet est rejeté.",
+    blockedAt: "Aucune règle ne l'autorise : le paquet est coupé.",
   },
   {
     id: "scan",
     label: "Inconnu depuis Internet",
-    title: "Un scan depuis Internet",
+    origin: { name: "Inconnu", detail: "quelque part sur Internet" },
+    checks: ["block", "skip", "block"],
     verdict: "block",
-    steps: ["Un scan vise l'adresse publique de la maison, sur n'importe quel port."],
-    blockedAt:
-      "La box ne redirige aucun autre port : le paquet s'arrête là. Sur le port WireGuard, sans clé valide, OPNsense ne répond même pas.",
+    steps: ["Un inconnu envoie un paquet vers la maison."],
+    blockedAt: "Il ne présente aucune clé valide : le pare-feu ne répond pas et le paquet est abandonné.",
   },
 ];
 

@@ -772,8 +772,8 @@ h3 {
 .pv-title {
   fill: var(--text);
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .pv-label {
@@ -1368,12 +1368,7 @@ h3 {
   width: 100%;
 }
 
-.flow-columns rect {
-  fill: none;
-  stroke: var(--line);
-}
-
-.flow-columns text {
+.flow-heading text {
   fill: var(--muted);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -1381,7 +1376,7 @@ h3 {
   text-transform: uppercase;
 }
 
-.flow-opnsense rect {
+.flow-firewall rect {
   fill: rgb(105 64 123 / 0.18);
   stroke: var(--mauve-light);
 }
@@ -1389,6 +1384,10 @@ h3 {
 .flow-node {
   opacity: 0.38;
   transition: opacity var(--slow) var(--ease);
+}
+
+.flow-node.is-lit {
+  opacity: 1;
 }
 
 .flow-node rect {
@@ -1404,75 +1403,66 @@ h3 {
   font-weight: 650;
 }
 
-.flow-sub,
-.flow-pill text {
+.flow-sub {
   fill: var(--muted);
   font-family: var(--font-mono);
   font-size: 10.5px;
 }
 
 .flow-row-label {
-  fill: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.flow-pill rect {
-  fill: var(--ink-high);
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
 .flow:has(#flow-vpn:checked) .flow-node[data-in~="vpn"],
-.flow:has(#flow-poste:checked) .flow-node[data-in~="poste"],
+.flow:has(#flow-local:checked) .flow-node[data-in~="local"],
 .flow:has(#flow-lateral:checked) .flow-node[data-in~="lateral"],
-.flow:has(#flow-scan:checked) .flow-node[data-in~="scan"] {
+.flow:has(#flow-scan:checked) .flow-node[data-in~="scan"],
+.flow:has(#flow-vpn:checked) .flow-node[data-block~="vpn"],
+.flow:has(#flow-local:checked) .flow-node[data-block~="local"],
+.flow:has(#flow-lateral:checked) .flow-node[data-block~="lateral"],
+.flow:has(#flow-scan:checked) .flow-node[data-block~="scan"] {
   opacity: 1;
 }
 
 .flow:has(#flow-vpn:checked) .flow-node[data-in~="vpn"] rect,
-.flow:has(#flow-poste:checked) .flow-node[data-in~="poste"] rect,
+.flow:has(#flow-local:checked) .flow-node[data-in~="local"] rect,
 .flow:has(#flow-lateral:checked) .flow-node[data-in~="lateral"] rect,
 .flow:has(#flow-scan:checked) .flow-node[data-in~="scan"] rect {
   stroke: var(--pass);
   stroke-width: 1.5;
 }
 
-.flow:has(#flow-vpn:checked) .flow-node[data-block~="vpn"],
-.flow:has(#flow-poste:checked) .flow-node[data-block~="poste"],
-.flow:has(#flow-lateral:checked) .flow-node[data-block~="lateral"],
-.flow:has(#flow-scan:checked) .flow-node[data-block~="scan"] {
-  opacity: 1;
-}
-
 .flow:has(#flow-vpn:checked) .flow-node[data-block~="vpn"] rect,
-.flow:has(#flow-poste:checked) .flow-node[data-block~="poste"] rect,
+.flow:has(#flow-local:checked) .flow-node[data-block~="local"] rect,
 .flow:has(#flow-lateral:checked) .flow-node[data-block~="lateral"] rect,
 .flow:has(#flow-scan:checked) .flow-node[data-block~="scan"] rect {
   stroke: var(--orange);
   stroke-width: 1.5;
 }
 
-.flow-path,
-.flow-badge,
-.flow-cross,
-.flow-steps {
+/* Seuls les éléments du trajet coché sont affichés. */
+.flow-only {
   display: none;
 }
 
-.flow:has(#flow-vpn:checked) [data-scenario="vpn"],
-.flow:has(#flow-poste:checked) [data-scenario="poste"],
-.flow:has(#flow-lateral:checked) [data-scenario="lateral"],
-.flow:has(#flow-scan:checked) [data-scenario="scan"] {
+.flow:has(#flow-vpn:checked) .flow-only[data-scenario="vpn"],
+.flow:has(#flow-local:checked) .flow-only[data-scenario="local"],
+.flow:has(#flow-lateral:checked) .flow-only[data-scenario="lateral"],
+.flow:has(#flow-scan:checked) .flow-only[data-scenario="scan"] {
   display: inline;
 }
 
-.flow-steps[data-scenario] {
+div.flow-only[data-scenario] {
   margin-block-start: 1.25rem;
 }
 
-.flow:has(#flow-vpn:checked) .flow-steps[data-scenario="vpn"],
-.flow:has(#flow-poste:checked) .flow-steps[data-scenario="poste"],
-.flow:has(#flow-lateral:checked) .flow-steps[data-scenario="lateral"],
-.flow:has(#flow-scan:checked) .flow-steps[data-scenario="scan"] {
+.flow:has(#flow-vpn:checked) div.flow-only[data-scenario="vpn"],
+.flow:has(#flow-local:checked) div.flow-only[data-scenario="local"],
+.flow:has(#flow-lateral:checked) div.flow-only[data-scenario="lateral"],
+.flow:has(#flow-scan:checked) div.flow-only[data-scenario="scan"] {
   display: block;
 }
 
@@ -1490,30 +1480,33 @@ h3 {
 .flow-path-block {
   stroke: var(--orange);
   stroke-dasharray: 3 5;
-  opacity: 0.8;
 }
 
-.flow-badge circle {
-  fill: var(--pass);
-}
-
-.flow-badge text {
+.flow-mark circle {
   fill: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  stroke-width: 1.5;
 }
 
-.flow-cross circle {
-  fill: var(--ink);
-  stroke: var(--orange);
-  stroke-width: 2;
-}
-
-.flow-cross path {
-  stroke: var(--orange);
-  stroke-width: 2.5;
+.flow-mark path {
+  fill: none;
+  stroke-width: 2.2;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flow-mark[data-check="pass"] circle,
+.flow-mark[data-check="pass"] path {
+  stroke: var(--pass);
+}
+
+.flow-mark[data-check="block"] circle,
+.flow-mark[data-check="block"] path {
+  stroke: var(--orange);
+}
+
+.flow-mark[data-check="skip"] circle,
+.flow-mark[data-check="skip"] path {
+  stroke: var(--muted);
 }
 
 .flow-steps-title {

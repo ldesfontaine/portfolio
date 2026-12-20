@@ -1,9 +1,9 @@
 ---
 title: "Homelab : par où passent les paquets"
-excerpt: "Un pare-feu OPNsense qui découpe le réseau en zones, un tunnel WireGuard comme seule porte d'entrée : le chemin réel d'un paquet, trajet par trajet."
+excerpt: "Un pare-feu qui sépare le réseau en zones, un tunnel WireGuard comme seule porte d'entrée : ce que vérifie le pare-feu, trajet par trajet."
 publishedAt: 2026-12-20
 readingTime: 5
-tags: [OPNsense, WireGuard, VLAN, Proxmox, ZFS]
+tags: [OPNsense, WireGuard, Segmentation, Proxmox, ZFS]
 themes: [homelab]
 ---
 
@@ -17,11 +17,11 @@ Ce homelab héberge des services personnels sur deux mini-PC : un pare-feu OPNse
 
 **Une seule porte.** Depuis Internet, la box opérateur ne redirige qu'un seul port UDP, celui de WireGuard, vers OPNsense. Tout accès distant passe par ce tunnel chiffré ; aucun service n'est exposé directement.
 
-**Des pièces fermées.** Derrière OPNsense, le réseau est découpé en cinq zones : Administration, Postes, Services, Lab et DMZ. Chaque zone est un VLAN : le switch étiquette chaque paquet avec sa zone et un seul câble, le *trunk*, les remonte tous à OPNsense. Deux zones ne se parlent donc jamais directement : chaque paquet qui change de zone passe par les règles du pare-feu.
+**Des pièces fermées.** Derrière le pare-feu, le réseau est segmenté en zones isolées les unes des autres : l'administration d'un côté, les appareils du quotidien d'un autre, les services et les essais ailleurs. Deux zones ne se parlent jamais directement : tout paquet qui change de zone passe par le pare-feu et ses règles.
 
 ## Par où passent les paquets
 
-Choisissez un trajet : le schéma montre le chemin du paquet, étape par étape, et l'endroit où il est arrêté quand il n'a pas le droit de passer.
+Ce schéma de principe suit un paquet de son origine à sa destination. Pour chaque paquet, le pare-feu se pose trois questions : qui parle, d'où vers où, et faut-il laisser passer ? Choisissez un trajet pour voir où il passe et où il est coupé.
 
 <FlowDiagram />
 
