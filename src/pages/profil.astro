@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 
 import Portrait from "../components/Portrait.astro";
+import SectionHeader from "../components/SectionHeader.astro";
 import { Content as AboutStory } from "../data/a-propos.md";
 import { identity, labels, profilePage } from "../data/site";
 import Base from "../layouts/Base.astro";
@@ -10,104 +11,77 @@ import { byOrder } from "../lib/order";
 const timeline = byOrder(await getCollection("timeline"));
 const certifications = byOrder(await getCollection("certifications"));
 const { sections } = profilePage;
-
-const contacts = [
-  { label: "Email", value: identity.email, href: `mailto:${identity.email}` },
-  { label: "LinkedIn", value: identity.name, href: identity.linkedin },
-  { label: "GitHub", value: identity.github.replace("https://github.com/", ""), href: identity.github },
-];
 ---
 
 <Base title={profilePage.title} description={profilePage.description}>
-  <div class="container">
-    <header class="profile-hero">
+  <header class="profile-hero">
+    <div class="container profile-hero-grid">
       <div class="profile-hero-copy">
-        <p class="label">{identity.role}</p>
-        <h1 class="display">{identity.name}</h1>
+        <p class="kicker">{identity.role}</p>
+        <h1>{identity.name}</h1>
         <p>{profilePage.intro}</p>
-        <ul class="specialties mono" aria-label="Spécialités">
-          {profilePage.specialties.map((specialty) => <li>{specialty}</li>)}
-        </ul>
+        <p class="profile-location"><span class="pulse" aria-hidden="true"></span>{identity.location}</p>
       </div>
-      <Portrait caption={identity.name} />
-    </header>
+      <Portrait name={identity.name} variant="compact" />
+    </div>
+  </header>
 
-    <section class="profile-section" aria-labelledby="about-title">
-      <header>
-        <span class="label">01</span>
-        <h2 class="display" id="about-title">{sections.about}</h2>
-      </header>
-      <div class="prose profile-story">
+  <div class="container">
+    <section class="section" aria-labelledby="stack-title">
+      <SectionHeader id="stack-title" kicker="01" title={sections.stack} />
+      <div class="stack-grid">
+        {
+          profilePage.stack.map((group) => (
+            <div class="stack-group">
+              <h3>{group.domain}</h3>
+              <ul class="stack-list">
+                {group.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section about" aria-labelledby="about-title">
+      <SectionHeader id="about-title" kicker="02" title={sections.about} />
+      <div class="prose about-story">
         <AboutStory />
       </div>
     </section>
 
-    <section class="profile-section" aria-labelledby="timeline-title">
-      <header>
-        <span class="label">02</span>
-        <h2 class="display" id="timeline-title">{sections.timeline}</h2>
-      </header>
-      <ol class="row-list">
+    <section class="section" aria-labelledby="timeline-title">
+      <SectionHeader id="timeline-title" kicker="03" title={sections.timeline} />
+      <ol class="timeline">
         {
           timeline.map((item) => (
-            <li>
-              <span class="label">{item.data.period}</span>
-              <div>
-                <strong>{item.data.title}</strong>
-                <p class="muted">{item.data.subtitle}</p>
+            <li class:list={["timeline-item", { "is-current": item.data.current }]} data-kind={item.data.kind}>
+              <p class="timeline-period">{item.data.period}</p>
+              <div class="timeline-card">
+                <p class="timeline-tags">
+                  <span class="timeline-kind">{labels.timelineKind[item.data.kind]}</span>
+                  {item.data.current && <span class="timeline-current">{labels.current}</span>}
+                </p>
+                <h3>{item.data.title}</h3>
+                <p>{item.data.subtitle}</p>
               </div>
-              {item.data.current && <span class="label accent">{labels.current}</span>}
             </li>
           ))
         }
       </ol>
     </section>
 
-    <section class="profile-section" aria-labelledby="certifications-title">
-      <header>
-        <span class="label">03</span>
-        <h2 class="display" id="certifications-title">{sections.certifications}</h2>
-      </header>
-      <ul class="row-list">
+    <section class="section" aria-labelledby="certifications-title">
+      <SectionHeader id="certifications-title" kicker="04" title={sections.certifications} />
+      <ul class="cert-grid">
         {
           certifications.map((certification) => (
-            <li>
-              <strong>{certification.data.name}</strong>
-              <span class="muted">{certification.data.organization}</span>
-              <span class:list={["label", { accent: certification.data.status === "obtained" }]}>
+            <li class="cert-card" data-status={certification.data.status}>
+              <span class="status" data-status={certification.data.status === "obtained" ? "active" : "experiment"}>
                 {labels.certificationStatus[certification.data.status]}
               </span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section class="profile-section" aria-labelledby="cv-title">
-      <header>
-        <span class="label">04</span>
-        <h2 class="display" id="cv-title">{sections.cv}</h2>
-      </header>
-      <div>
-        <a class="cv-link" href={identity.cv} target="_blank" rel="noopener">
-          {profilePage.cvLabel} <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="profile-section" aria-labelledby="contact-title">
-      <header>
-        <span class="label">05</span>
-        <h2 class="display" id="contact-title">{sections.contact}</h2>
-      </header>
-      <ul class="row-list">
-        {
-          contacts.map((contact) => (
-            <li>
-              <span class="label">{contact.label}</span>
-              <a href={contact.href} rel={contact.href.startsWith("http") ? "me noopener" : undefined}>
-                {contact.value}
-              </a>
+              <h3>{certification.data.name}</h3>
+              <p>{certification.data.organization}</p>
             </li>
           ))
         }

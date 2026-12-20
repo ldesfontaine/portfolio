@@ -11,27 +11,36 @@ candidature permanente. Les textes sont courts et factuels : pas de formule
 marketing, pas de capacité annoncée qui n'est pas prouvée.
 
 Navigation : **Notes** (contenus, filtrables par thème) et **Profil**
-(parcours, certifications, CV, contact). Le CV PDF est accessible depuis l'en-tête.
+(pratiques, parcours, certifications). Le contact est un bandeau commun en pied de page. Le CV PDF est retiré en attendant une version à jour.
 
 ## Direction visuelle
 
-Registre : revue technique imprimée.
+Palette d'origine de Lucas, sur fond sombre, composée par aplats francs.
 
-| Rôle | Valeur | Contraste sur papier |
+| Rôle | Valeur | Contraste sur l'encre |
 | --- | --- | --- |
-| Papier (fond) | `#f3f0e8` | — |
-| Surface | `#e9e5da` | — |
-| Encre | `#141310` | 16,3:1 |
-| Encre atténuée | `#5c574c` | 6,3:1 |
-| Accent signal | `#b8380f` | 5,1:1 |
+| Encre prune (fond) | `#18131f` | — |
+| Encre relevée (cartes) | `#201927` | — |
+| Mauve profond (aplats) | `#69407b` | texte clair : 7,2:1 |
+| Mauve lisible | `#b999c7` | 7,3:1 |
+| Orange signal | `#d96542` | 5,1:1 |
+| Texte | `#f5f1f4` | 16,3:1 |
+| Texte atténué | `#aaa1ae` | 7,3:1 |
 
-- un seul accent, réservé aux actions, à l'état actif et aux repères numérotés ;
-- filets de 1 px, aucune ombre, aucun flou, aucun dégradé ;
-- *Instrument Serif* pour les titres, *Instrument Sans* pour la lecture,
-  *JetBrains Mono* pour les dates, numéros et métadonnées ;
-- listes en lignes tabulaires numérotées plutôt qu'en grilles de cartes ;
-- portrait illustré affiché en niveaux de gris, légendé comme une figure ;
-- transitions de 180 ms au plus, désactivées par `prefers-reduced-motion`.
+- l'orange signale une action, un état actif ou le mot clé du titre ; le mauve
+  structure (bandes diagonales qui prolongent l'aplat du portrait, carte mise
+  en avant, bandeau contact) ;
+- pas de halo, de flou ni de dégradé décoratif ;
+- *Bricolage Grotesque* pour les titres, *DM Sans* pour la lecture,
+  *JetBrains Mono* pour les métadonnées et le wordmark `lucas.desf` ;
+- portrait illustré en couleur, cadre décalé orange et cartouche nominatif ;
+- projets en cartes différenciées : grandes cartes avec schéma pour les projets
+  mis en avant, cartes compactes sinon, pointillés pour un projet interrompu ;
+- parcours en frise verticale, pastille colorée selon le type (expérience,
+  formation, homelab) ;
+- mouvement : transitions de page natives (View Transitions, sans JavaScript),
+  apparition au défilement pilotée par CSS, survols de 200 ms ; tout est coupé
+  par `prefers-reduced-motion`.
 
 Les polices sont auto-hébergées : le site ne contacte aucun domaine tiers.
 

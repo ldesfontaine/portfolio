@@ -1,49 +1,58 @@
-# Parcours affiché sur /profil, trié par `order` croissant.
+# Parcours affiché sur /profil, trié par `order` croissant. kind : work | education | lab
 - id: webqam
   order: 1
   period: août 2026 — sept. 2028
+  kind: work
   title: Alternant Tech Ops — Webqam
   subtitle: Au sein de la direction technique, j'accompagne l'agence sur la sécurité, le DevOps (CI/CD) et l'évolution de l'architecture.
   current: true
 - id: ynov
   order: 2
   period: sept. 2026 — sept. 2028
+  kind: education
   title: Mastère Expert en cloud, sécurité & infrastructure (RNCP 7) — Ynov-Connect
   subtitle: Alternance 4 jours en entreprise, 1 jour à l'école.
   current: true
 - id: homelab
   order: 3
   period: depuis 2022
+  kind: lab
   title: Homelab
   subtitle: OPNsense et Proxmox sur deux mini-PC, réseau segmenté, administration uniquement par WireGuard.
   current: true
 - id: apid-cdd
   order: 4
   period: juil. — sept. 2025
+  kind: work
   title: CDD Développeur — APID
   subtitle: POC d'outil pédagogique à base d'agents IA. Seul sur le projet, autoformation LangGraph/LangChain.
 - id: miage
   order: 5
   period: 2024 — 2025
+  kind: education
   title: Licence 3 MIAGE — Université de la Nouvelle-Calédonie
   subtitle: Méthodes informatiques appliquées à la gestion des entreprises.
 - id: skazy
   order: 6
   period: févr. 2023 — févr. 2024
+  kind: work
   title: Alternant Dev Full-Stack — Skazy
   subtitle: Symfony, Angular, Docker. Scrum, un an en équipe.
 - id: barrau
   order: 7
   period: déc. 2022 — janv. 2023
+  kind: work
   title: Technicien N1 systèmes et réseaux — Barrau
   subtitle: Maintenance de parc informatique, déploiement via WAPT.
 - id: apid-stage
   order: 8
   period: nov. — déc. 2022
+  kind: work
   title: Stage Dev Full-Stack — APID
   subtitle: IA deep learning, Océan Hackathon 2022. Django, conception de base de données.
 - id: bts
   order: 9
   period: 2022 — 2023
+  kind: education
   title: BTS SIO SLAM — Lycée du Grand Nouméa
   subtitle: Services informatiques aux organisations, option développement.

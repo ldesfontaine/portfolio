@@ -3,27 +3,32 @@ import { Image } from "astro:assets";
 import portrait from "../assets/lucas-portrait-illustrated.png";
 
 interface Props {
-  caption: string;
-  class?: string;
-  loading?: "eager" | "lazy";
+  /** Ligne affichée dans le cartouche superposé ; absent = pas de cartouche. */
+  caption?: string;
+  name: string;
+  variant?: "hero" | "compact";
 }
 
-const { caption, class: className, loading = "eager" } = Astro.props;
+const { caption, name, variant = "hero" } = Astro.props;
 ---
 
-<figure class:list={["portrait", className]}>
+<figure class:list={["portrait", `portrait-${variant}`]}>
   <div class="portrait-frame">
     <Image
       src={portrait}
-      alt="Portrait illustré de Lucas Desfontaine"
-      widths={[320, 480, 640]}
-      sizes="(max-width: 40rem) 66vw, (max-width: 64rem) 40vw, 22vw"
-      loading={loading}
-      fetchpriority={loading === "eager" ? "high" : "auto"}
+      alt={`Portrait illustré de ${name}`}
+      widths={[360, 540, 720, 960]}
+      sizes={variant === "hero" ? "(max-width: 56rem) 80vw, 34vw" : "(max-width: 56rem) 60vw, 22vw"}
+      loading="eager"
+      fetchpriority="high"
     />
   </div>
-  <figcaption class="label">
-    <span>Fig. 1</span>
-    <span>{caption}</span>
-  </figcaption>
+  {
+    caption && (
+      <figcaption class="portrait-caption">
+        <span>{name}</span>
+        <strong>{caption}</strong>
+      </figcaption>
+    )
+  }
 </figure>

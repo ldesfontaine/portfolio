@@ -7,10 +7,10 @@
 export const identity = {
   name: "Lucas Desfontaine",
   role: "DevSecOps · Infrastructure · Sécurité",
+  location: "Saint-Étienne",
   email: "lucas.desfontaine1@gmail.com",
   github: "https://github.com/ldesfontaine",
   linkedin: "https://www.linkedin.com/in/lucas-desfontaine-79370a23a/",
-  cv: "/cv/Desfontaine_Lucas_CV.pdf",
 };
 
 export const seo = {
@@ -24,26 +24,29 @@ export const seo = {
 export const home = {
   eyebrow: "DevSecOps · Infrastructure · Sécurité",
   title: "Je construis, sécurise et documente des systèmes.",
+  /** Mot du titre mis en couleur ; doit apparaître tel quel dans `title`. */
+  titleHighlight: "sécurise",
   description:
     "Conception et exploitation de plateformes fiables : infrastructure as code, automatisation, observabilité et sécurité.",
-  portraitCaption: "Lucas Desfontaine",
-  /** Fiche « en ce moment » sous le titre. */
+  portraitCaption: "Construire · sécuriser · comprendre",
+  nowTitle: "En ce moment",
+  /** Tableau « en ce moment » du hero. */
   now: [
     {
       label: "Poste",
-      value: "Alternant Tech Ops — Webqam",
-      detail: "Sécurité, CI/CD, architecture",
+      value: "Tech Ops chez Webqam",
+      detail: "Alternance · sécurité, CI/CD, architecture",
     },
     {
       label: "Formation",
-      value: "Mastère cloud, sécurité & infrastructure — Ynov",
-      detail: "RNCP 7, 2026 — 2028",
+      value: "Mastère Ynov",
+      detail: "Cloud, sécurité & infrastructure · RNCP 7",
     },
     {
       label: "Projet",
       value: "Kagu",
-      detail: "Supervision auto-hébergée, v0.0.1",
-      href: "https://github.com/ldesfontaine/kagu",
+      detail: "Supervision auto-hébergée · v0.0.1",
+      href: "/notes/kagu-presentation",
     },
     {
       label: "Terrain",
@@ -52,9 +55,15 @@ export const home = {
       href: "/notes/homelab-presentation",
     },
   ],
-  notesTitle: "Notes",
-  notesLimit: 3,
   projectsTitle: "Projets",
+  projectsIntro: "Ce que je construis, avec son état réel.",
+  notesTitle: "Dernières Notes",
+  notesLimit: 3,
+};
+
+export const contactBlock = {
+  title: "Échanger autour d'un système ou d'un projet.",
+  action: "M'écrire",
 };
 
 export const notesPage = {
@@ -68,23 +77,34 @@ export const notesPage = {
 
 export const profilePage = {
   title: "Profil",
-  description: "Parcours, certifications et CV de Lucas Desfontaine.",
+  description: "Parcours, pratiques et certifications de Lucas Desfontaine.",
   intro:
     "Je conçois et exploite des infrastructures où la sécurité, l'automatisation et la compréhension du système avancent ensemble. Le Homelab sert de terrain réel ; les Notes en montrent les choix et les preuves.",
-  specialties: [
-    "DevSecOps",
-    "Infrastructure as Code",
-    "Sécurité des systèmes",
-    "Observabilité",
-  ],
   sections: {
+    stack: "Pratiques",
     about: "D'où je viens",
     timeline: "Parcours",
     certifications: "Certifications",
-    cv: "CV",
-    contact: "Contact",
   },
-  cvLabel: "Ouvrir le CV (PDF)",
+  /** Pratiques regroupées par domaine. */
+  stack: [
+    {
+      domain: "Infrastructure",
+      items: ["Linux", "OPNsense", "Proxmox", "Docker", "Traefik", "WireGuard", "Segmentation réseau"],
+    },
+    {
+      domain: "Automatisation",
+      items: ["Ansible", "Bash", "CI/CD", "Infrastructure as Code"],
+    },
+    {
+      domain: "Développement",
+      items: ["Go", "Python", "TypeScript"],
+    },
+    {
+      domain: "Sécurité",
+      items: ["Durcissement", "Réduction de surface", "Observabilité"],
+    },
+  ],
 };
 
 export const labels = {
@@ -98,11 +118,17 @@ export const labels = {
     "in-progress": "en cours",
     "course-only": "cours suivi",
   },
+  timelineKind: {
+    work: "Expérience",
+    education: "Formation",
+    lab: "Homelab",
+  },
   current: "en cours",
   readingTime: (minutes: number) => `${minutes} min`,
   noteCount: (count: number) => `${count} ${count > 1 ? "Notes" : "Note"}`,
   repository: "Code source",
   readNote: "Lire la Note",
+  allNotes: "Toutes les Notes",
   backToNotes: "Toutes les Notes",
   sameTheme: "Même thème",
 } as const;

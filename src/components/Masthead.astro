@@ -1,9 +1,7 @@
 ---
-import { identity } from "../data/site";
-
 const links = [
-  { href: "/notes", label: "Notes", index: "01" },
-  { href: "/profil", label: "Profil", index: "02" },
+  { href: "/notes", label: "Notes" },
+  { href: "/profil", label: "Profil" },
 ];
 
 const path = Astro.url.pathname;
@@ -12,20 +10,15 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
 <header class="masthead">
   <div class="container masthead-inner">
-    <a class="wordmark" href="/">{identity.name}</a>
-    <nav class="masthead-nav mono" aria-label="Navigation principale">
+    <a class="wordmark" href="/" aria-label="Accueil — Lucas Desfontaine">lucas<span>.</span>desf</a>
+    <nav class="masthead-nav" aria-label="Navigation principale">
       {
         links.map((link) => (
           <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
-            <span>{link.index}</span>
-            <span>{link.label}</span>
+            {link.label}
           </a>
         ))
       }
-      <a href={identity.cv} target="_blank" rel="noopener">
-        <span>03</span>
-        <span>CV <span aria-hidden="true">↗</span></span>
-      </a>
     </nav>
   </div>
 </header>

@@ -1,0 +1,35 @@
+---
+import { labels } from "../data/site";
+import { formatDate, toIsoDate, type Note } from "../lib/notes";
+
+interface Props {
+  note: Note;
+  /** Titres des thèmes, indexés par identifiant (voir getThemeTitles). */
+  themeTitles: Map<string, string>;
+  featured?: boolean;
+}
+
+const { note, themeTitles, featured = false } = Astro.props;
+const themes = note.data.themes.map((theme) => theme.id);
+---
+
+<article class:list={["note-card", { "is-featured": featured }]} data-themes={themes.join(" ")}>
+  <a href={`/notes/${note.id}`}>
+    <p class="note-card-meta">
+      {
+        themes.length > 0 ? (
+          themes.map((id) => <span class="chip">{themeTitles.get(id)}</span>)
+        ) : (
+          <span class="chip chip-quiet">Note</span>
+        )
+      }
+      <time datetime={toIsoDate(note.data.publishedAt)}>{formatDate(note.data.publishedAt)}</time>
+    </p>
+    <h3>{note.data.title}</h3>
+    <p class="note-card-excerpt">{note.data.excerpt}</p>
+    <p class="note-card-foot">
+      <span>{note.data.tags.slice(0, 4).join(" · ")}</span>
+      <span>{labels.readingTime(note.data.readingTime)} <span class="arrow" aria-hidden="true">↗</span></span>
+    </p>
+  </a>
+</article>

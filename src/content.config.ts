@@ -38,6 +38,8 @@ const timeline = defineCollection({
   schema: z.object({
     order: z.number().int(),
     period: z.string(),
+    /** Pastille et couleur de la frise : expérience, formation ou homelab. */
+    kind: z.enum(["work", "education", "lab"]),
     title: z.string(),
     subtitle: z.string(),
     current: z.boolean().default(false),
@@ -66,6 +68,10 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     repository: z.url().optional(),
     note: reference("notes").optional(),
+    /** Projet mis en avant en grand format sur l'accueil. */
+    featured: z.boolean().default(false),
+    /** Schéma illustrant le projet sur sa carte (src/components/ProjectVisual.astro). */
+    visual: z.enum(["kagu", "homelab"]).optional(),
   }),
 });
 

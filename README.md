@@ -15,7 +15,6 @@ le contenu est versionné dans ce dépôt et validé au build.
 | Projets (accueil) | `src/content/projects.yaml` |
 | Parcours (profil) | `src/content/timeline.yaml` |
 | Certifications | `src/content/certifications.yaml` |
-| CV PDF | `public/cv/Desfontaine_Lucas_CV.pdf` |
 | Images d'une Note | `src/assets/`, référencées en Markdown par chemin relatif |
 
 Les champs attendus sont décrits dans `src/content.config.ts`. Un champ

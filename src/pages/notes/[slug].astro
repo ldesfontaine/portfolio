@@ -25,58 +25,65 @@ const themes = note.data.themes.map((theme) => ({
 
 <Base title={note.data.title} description={note.data.excerpt} type="article">
   <article class="article">
-    <a class="article-back mono" href="/notes">← {labels.backToNotes}</a>
-
     <header class="article-header">
-      <p class="article-meta label">
-        <span>Note</span>
-        <time datetime={toIsoDate(note.data.publishedAt)}>
-          {formatDate(note.data.publishedAt, "long")}
-        </time>
-        <span>{labels.readingTime(note.data.readingTime)} de lecture</span>
-      </p>
-      <h1 class="display">{note.data.title}</h1>
-      <p class="article-lead">{note.data.excerpt}</p>
-      {
-        note.data.tags.length > 0 && (
-          <ul class="article-tags label" aria-label="Mots-clés">
-            {note.data.tags.map((tag) => <li>{tag}</li>)}
-          </ul>
-        )
-      }
+      <div class="container article-header-inner">
+        <a class="back-link" href="/notes"><span aria-hidden="true">←</span> {labels.backToNotes}</a>
+        <p class="article-meta">
+          {themes.map((theme) => <a class="chip" href={`/notes?theme=${theme.id}`}>{theme.title}</a>)}
+          <time datetime={toIsoDate(note.data.publishedAt)}>{formatDate(note.data.publishedAt, "long")}</time>
+          <span>{labels.readingTime(note.data.readingTime)} de lecture</span>
+        </p>
+        <h1>{note.data.title}</h1>
+        <p class="article-lead">{note.data.excerpt}</p>
+        {
+          note.data.tags.length > 0 && (
+            <ul class="stack-list" aria-label="Mots-clés">
+              {note.data.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          )
+        }
+      </div>
     </header>
 
-    {
-      note.data.notice && (
-        <aside class="notice">
-          <p class="label">Statut</p>
-          <p>{note.data.notice}</p>
-        </aside>
-      )
-    }
+    <div class="container article-body">
+      {
+        note.data.notice && (
+          <aside class="notice">
+            <strong>Statut</strong>
+            <p>{note.data.notice}</p>
+          </aside>
+        )
+      }
 
-    <div class="prose">
-      <Content />
-    </div>
+      <div class="prose">
+        <Content />
+      </div>
 
-    <footer class="article-footer mono">
-      <div>
+      <footer class="article-footer">
         {
           themes.map((theme) => (
-            <a href={`/notes?theme=${theme.id}`}>
-              {labels.sameTheme} : {theme.title} <span aria-hidden="true">→</span>
+            <a class="footer-card" href={`/notes?theme=${theme.id}`}>
+              <span>{labels.sameTheme}</span>
+              <strong>{theme.title}</strong>
+              <span class="arrow" aria-hidden="true">→</span>
             </a>
           ))
         }
         {
           note.data.repository && (
-            <a href={note.data.repository} rel="noopener">
-              {labels.repository} <span aria-hidden="true">↗</span>
+            <a class="footer-card" href={note.data.repository} rel="noopener">
+              <span>{labels.repository}</span>
+              <strong>{note.data.repository.replace("https://github.com/", "")}</strong>
+              <span class="arrow" aria-hidden="true">↗</span>
             </a>
           )
         }
-      </div>
-      <a href="/notes">← {labels.backToNotes}</a>
-    </footer>
+        <a class="footer-card" href="/notes">
+          <span>Explorer</span>
+          <strong>{labels.backToNotes}</strong>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </footer>
+    </div>
   </article>
 </Base>
