@@ -61,11 +61,6 @@ export const home = {
   notesLimit: 3,
 };
 
-export const contactBlock = {
-  title: "Échanger autour d'un système ou d'un projet.",
-  action: "M'écrire",
-};
-
 export const notesPage = {
   title: "Notes",
   description: "Notes techniques et retours d'expérience de Lucas Desfontaine.",

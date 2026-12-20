@@ -10,7 +10,8 @@ le contenu est versionné dans ce dépôt et validé au build.
 | --- | --- |
 | Identité, liens, accueil, textes d'interface | `src/data/site.ts` |
 | Récit « D'où je viens » (profil) | `src/data/a-propos.md` |
-| Notes (une par fichier, Markdown) | `src/content/notes/*.md` |
+| Notes (une par fichier, Markdown ou MDX) | `src/content/notes/*.{md,mdx}` |
+| Textes des schémas de la Note Homelab | `src/data/homelab.ts` |
 | Thèmes des Notes | `src/content/themes.yaml` |
 | Projets (accueil) | `src/content/projects.yaml` |
 | Parcours (profil) | `src/content/timeline.yaml` |

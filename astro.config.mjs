@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 
 // URL canonique : alimente les balises canonical/Open Graph et le sitemap.
@@ -19,5 +20,5 @@ export default defineConfig({
   vite: {
     build: { assetsInlineLimit: 0 },
   },
-  integrations: [sitemap()],
+  integrations: [mdx(), sitemap()],
 });

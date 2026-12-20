@@ -41,21 +41,21 @@ const zones = ["administration", "postes", "services", "lab", "DMZ"];
       <title id="visual-homelab-title">
         Depuis Internet, seul un tunnel WireGuard mène au pare-feu OPNsense, qui sépare le réseau en cinq zones.
       </title>
-      <rect class="pv-box" x="8" y="86" width="84" height="38" rx="6" />
-      <text class="pv-text" x="50" y="110" text-anchor="middle">Internet</text>
-      <path class="pv-flow" d="M92 105 H 128" />
-      <rect class="pv-box pv-box-mauve" x="128" y="80" width="96" height="50" rx="6" />
-      <text class="pv-text" x="176" y="102" text-anchor="middle">WireGuard</text>
-      <text class="pv-label" x="176" y="119" text-anchor="middle">seule entrée</text>
-      <path class="pv-flow" d="M224 105 H 256" />
-      <rect class="pv-box pv-box-accent" x="256" y="40" width="88" height="130" rx="8" />
-      <text class="pv-title" x="300" y="100" text-anchor="middle">OPN</text>
-      <text class="pv-title" x="300" y="122" text-anchor="middle">sense</text>
+      <rect class="pv-box" x="8" y="86" width="78" height="38" rx="6" />
+      <text class="pv-text" x="47" y="110" text-anchor="middle">Internet</text>
+      <path class="pv-flow" d="M86 105 H 108" />
+      <rect class="pv-box pv-box-mauve" x="108" y="80" width="96" height="50" rx="6" />
+      <text class="pv-text" x="156" y="102" text-anchor="middle">WireGuard</text>
+      <text class="pv-label" x="156" y="119" text-anchor="middle">seule entrée</text>
+      <path class="pv-flow" d="M204 105 H 226" />
+      <rect class="pv-box pv-box-accent" x="226" y="76" width="112" height="58" rx="8" />
+      <text class="pv-title" x="282" y="104" text-anchor="middle">OPNsense</text>
+      <text class="pv-label" x="282" y="122" text-anchor="middle">règles par zone</text>
       {zones.map((zone, index) => (
         <g>
-          <path class="pv-link" d={`M344 105 C 356 105, 356 ${23 + index * 41}, 368 ${23 + index * 41}`} />
-          <rect class:list={["pv-zone", { "pv-zone-accent": zone === "services" }]} x="368" y={8 + index * 41} width="104" height="30" rx="15" />
-          <text class="pv-label pv-label-zone" x="420" y={27 + index * 41} text-anchor="middle">{zone}</text>
+          <path class="pv-link" d={`M338 105 C 352 105, 352 ${23 + index * 41}, 366 ${23 + index * 41}`} />
+          <rect class:list={["pv-zone", { "pv-zone-accent": zone === "services" }]} x="366" y={8 + index * 41} width="106" height="30" rx="15" />
+          <text class="pv-label pv-label-zone" x="419" y={27 + index * 41} text-anchor="middle">{zone}</text>
         </g>
       ))}
     </svg>

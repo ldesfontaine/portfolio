@@ -1,0 +1,183 @@
+---
+/**
+ * Schéma « par où passent les paquets ».
+ * Les onglets sont des boutons radio : la feuille de style met en avant le
+ * chemin du scénario coché (sélecteur :has), sans JavaScript. Les textes
+ * viennent de src/data/homelab.ts ; ce fichier ne porte que la géométrie.
+ */
+import { scenarios, zones, type ScenarioId, type ZoneId } from "../../data/homelab";
+
+/** Position verticale de chaque zone dans la colonne de droite. */
+const zoneY: Record<ZoneId, number> = { admin: 40, postes: 116, services: 192, lab: 268, dmz: 344 };
+
+/** Lignes du bloc OPNsense, avec les scénarios qui les traversent. */
+const opnRows: { label: string; y: number; in: ScenarioId[]; block?: ScenarioId[] }[] = [
+  { label: "WAN", y: 100, in: ["vpn"] },
+  { label: "WireGuard", y: 146, in: ["vpn"] },
+  { label: "Règles par zone", y: 192, in: ["vpn", "poste"], block: ["lateral"] },
+  { label: "Trunk → switch", y: 238, in: ["vpn", "poste", "lateral"] },
+  { label: "DNS filtrant", y: 284, in: [] },
+  { label: "Port de secours", y: 330, in: [] },
+];
+
+/** Zones traversées (pass) ou visées par un flux refusé (block), par scénario. */
+const zoneIn: Record<ZoneId, string> = {
+  admin: "",
+  postes: "poste",
+  services: "vpn poste lateral",
+  lab: "",
+  dmz: "",
+};
+const zoneBlock: Record<ZoneId, string> = { admin: "lateral", postes: "", services: "", lab: "", dmz: "" };
+
+/** Tracés : `pass` en trait continu animé, `block` en pointillés jusqu'à la croix. */
+const paths: { scenario: ScenarioId; kind: "pass" | "block"; d: string }[] = [
+  {
+    scenario: "vpn",
+    kind: "pass",
+    d: "M154 99 C 180 99 180 180 202 180 M320 180 C 352 180 352 117 384 117 M465 134 V 146 M465 180 V 192 M465 226 V 238 M546 255 C 575 255 575 221 600 221",
+  },
+  { scenario: "poste", kind: "pass", d: "M600 145 C 570 145 575 247 546 247 M465 238 V 226 M546 263 C 575 263 575 221 600 221" },
+  { scenario: "lateral", kind: "pass", d: "M600 221 C 575 221 575 255 546 255 M465 238 V 226" },
+  { scenario: "lateral", kind: "block", d: "M546 209 C 585 209 565 69 600 69" },
+  { scenario: "scan", kind: "pass", d: "M154 329 C 180 329 180 230 202 230" },
+  { scenario: "scan", kind: "block", d: "M320 230 C 340 230 345 220 350 205" },
+];
+
+/** Pastilles numérotées et croix, par scénario. */
+const badges: { scenario: ScenarioId; x: number; y: number; label: string }[] = [
+  { scenario: "vpn", x: 178, y: 140, label: "1" },
+  { scenario: "vpn", x: 352, y: 150, label: "2" },
+  { scenario: "vpn", x: 562, y: 163, label: "3" },
+  { scenario: "vpn", x: 562, y: 209, label: "4" },
+  { scenario: "poste", x: 586, y: 145, label: "1" },
+  { scenario: "poste", x: 562, y: 255, label: "2" },
+  { scenario: "poste", x: 562, y: 209, label: "3" },
+  { scenario: "poste", x: 586, y: 221, label: "4" },
+  { scenario: "lateral", x: 586, y: 221, label: "1" },
+  { scenario: "lateral", x: 562, y: 255, label: "2" },
+  { scenario: "scan", x: 178, y: 290, label: "1" },
+];
+const crosses: { scenario: ScenarioId; x: number; y: number }[] = [
+  { scenario: "lateral", x: 572, y: 140 },
+  { scenario: "scan", x: 352, y: 200 },
+];
+---
+
+<figure class="flow" aria-label="Par où passent les paquets, selon le trajet choisi">
+  <div class="flow-tabs" role="radiogroup" aria-label="Choisir un trajet">
+    {
+      scenarios.map((scenario, index) => (
+        <>
+          <input type="radio" name="flow-scenario" id={`flow-${scenario.id}`} value={scenario.id} checked={index === 0} />
+          <label for={`flow-${scenario.id}`} data-verdict={scenario.verdict}>
+            {scenario.label}
+          </label>
+        </>
+      ))
+    }
+  </div>
+
+  <p class="flow-hint" aria-hidden="true">Faire glisser le schéma →</p>
+  <div class="flow-canvas">
+    <svg viewBox="0 0 880 420" role="img" aria-labelledby="flow-svg-title">
+      <title id="flow-svg-title">
+        Schéma du réseau : Internet, la box opérateur, le pare-feu OPNsense et les cinq zones qu'il sépare.
+      </title>
+
+      <g class="flow-columns">
+        <rect x="10" y="10" width="160" height="400" rx="10" />
+        <rect x="186" y="10" width="150" height="400" rx="10" />
+        <rect x="352" y="10" width="518" height="400" rx="10" />
+        <text x="24" y="32">Internet</text>
+        <text x="200" y="32">Box opérateur</text>
+        <text x="366" y="32">Derrière OPNsense</text>
+      </g>
+
+      <g class="flow-node" data-in="vpn">
+        <rect x="26" y="70" width="128" height="58" rx="8" />
+        <text class="flow-name" x="38" y="94">Appareil nomade</text>
+        <text class="flow-sub" x="38" y="113">client WireGuard</text>
+      </g>
+      <g class="flow-node" data-in="scan">
+        <rect x="26" y="300" width="128" height="58" rx="8" />
+        <text class="flow-name" x="38" y="324">Inconnu</text>
+        <text class="flow-sub" x="38" y="343">scan de ports</text>
+      </g>
+
+      <g class="flow-node" data-in="vpn scan">
+        <rect x="202" y="150" width="118" height="110" rx="8" />
+        <text class="flow-name" x="214" y="176">Box</text>
+        <text class="flow-sub" x="214" y="198">1 seul port UDP</text>
+        <text class="flow-sub" x="214" y="216">redirigé</text>
+        <text class="flow-sub" x="214" y="234">→ OPNsense</text>
+      </g>
+
+      <g class="flow-opnsense">
+        <rect x="370" y="44" width="190" height="334" rx="10" />
+        <text class="flow-name" x="384" y="70">OPNsense</text>
+        <text class="flow-sub" x="384" y="88">pare-feu · routeur</text>
+      </g>
+      {
+        opnRows.map((row) => (
+          <g class="flow-node flow-row" data-in={row.in.join(" ")} data-block={row.block?.join(" ")}>
+            <rect x="384" y={row.y} width="162" height="34" rx="6" />
+            <text class="flow-row-label" x="398" y={row.y + 22}>{row.label}</text>
+          </g>
+        ))
+      }
+
+      {
+        zones.map((zone) => (
+          <g class="flow-node flow-zone" data-in={zoneIn[zone.id]} data-block={zoneBlock[zone.id]}>
+            <rect x="600" y={zoneY[zone.id]} width="254" height="58" rx="8" />
+            <text class="flow-name" x="614" y={zoneY[zone.id] + 25}>{zone.name}</text>
+            <text class="flow-sub" x="614" y={zoneY[zone.id] + 44}>{zone.role}</text>
+          </g>
+        ))
+      }
+      <g class="flow-node flow-pill" data-in="poste">
+        <rect x="748" y={zoneY.postes + 14} width="96" height="30" rx="15" />
+        <text x="796" y={zoneY.postes + 33} text-anchor="middle">poste admin</text>
+      </g>
+      <g class="flow-node flow-pill" data-in="vpn poste lateral">
+        <rect x="748" y={zoneY.services + 14} width="96" height="30" rx="15" />
+        <text x="796" y={zoneY.services + 33} text-anchor="middle">VM de travail</text>
+      </g>
+
+      {paths.map((path) => <path class={`flow-path flow-path-${path.kind}`} data-scenario={path.scenario} d={path.d} />)}
+
+      {
+        badges.map((badge) => (
+          <g class="flow-badge" data-scenario={badge.scenario} transform={`translate(${badge.x} ${badge.y})`}>
+            <circle r="11" />
+            <text y="4" text-anchor="middle">{badge.label}</text>
+          </g>
+        ))
+      }
+      {
+        crosses.map((cross) => (
+          <g class="flow-cross" data-scenario={cross.scenario} transform={`translate(${cross.x} ${cross.y})`}>
+            <circle r="12" />
+            <path d="M-5 -5 L5 5 M5 -5 L-5 5" />
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+
+  {
+    scenarios.map((scenario) => (
+      <div class="flow-steps" data-scenario={scenario.id}>
+        <p class="flow-steps-title">
+          {scenario.title}
+          <span data-verdict={scenario.verdict}>{scenario.verdict === "pass" ? "ça passe" : "bloqué"}</span>
+        </p>
+        <ol>
+          {scenario.steps.map((step) => <li>{step}</li>)}
+          {scenario.blockedAt && <li class="is-blocked">{scenario.blockedAt}</li>}
+        </ol>
+      </div>
+    ))
+  }
+</figure>

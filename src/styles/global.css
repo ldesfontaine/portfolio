@@ -13,6 +13,8 @@
   --mauve-light: #b999c7;
   --orange: #d96542;
   --orange-hover: #ed7752;
+  /* Flux autorisé dans les schémas (vert de l'ancien site), 7,5:1 sur l'encre. */
+  --pass: #6fb58e;
   --text: #f5f1f4;
   --text-soft: #ded6e0;
   --muted: #aaa1ae;
@@ -390,54 +392,30 @@ h3 {
 
 .site-footer {
   margin-block-start: clamp(4rem, 9vw, 7rem);
+  border-block-start: 1px solid var(--line);
 }
 
-.contact-band {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2.5rem;
-  padding: clamp(2rem, 5vw, 3.5rem);
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--mauve);
-  isolation: isolate;
-}
-
-.contact-band::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: 42%;
-  background: rgb(24 19 31 / 0.22);
-  clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%);
-}
-
-.contact-band h2 {
-  max-width: 20ch;
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-}
-
-.site-footer-bottom {
+.site-footer-inner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem 2rem;
-  padding-block: 2rem 2.5rem;
+  padding-block: 1.75rem 2.25rem;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.75rem;
 }
 
-.site-footer-bottom nav {
+.site-footer-inner nav {
   display: flex;
   gap: 1.5rem;
 }
 
-.site-footer-bottom a:hover {
+.site-footer-inner a {
+  transition: color var(--fast) var(--ease);
+}
+
+.site-footer-inner a:hover {
   color: var(--orange-hover);
 }
 
@@ -705,9 +683,7 @@ h3 {
 .project-card-visual {
   padding: 1.25rem 1.5rem;
   border-block-end: 1px solid var(--line);
-  background-color: var(--ink);
-  background-image: radial-gradient(rgb(185 153 199 / 0.16) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background: var(--ink);
 }
 
 .project-card-body {
@@ -1286,6 +1262,450 @@ h3 {
   transform: translateX(0.2rem);
 }
 
+/* ---------- Note Homelab : schéma de flux ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Le schéma sort de la colonne de lecture pour rester lisible. */
+.prose .flow {
+  --flow-width: min(68rem, 100vw - 2 * var(--gutter) - 1rem);
+  width: var(--flow-width);
+  margin-inline: calc(50% - var(--flow-width) / 2);
+  margin-block: 2rem 2.5rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-raised);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.flow-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+
+.flow-tabs input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flow-tabs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.flow-tabs label::before {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background: var(--pass);
+}
+
+.flow-tabs label[data-verdict="block"]::before {
+  background: var(--orange);
+}
+
+.flow-tabs label:hover {
+  border-color: var(--mauve-light);
+}
+
+.flow-tabs input:checked + label {
+  border-color: var(--text);
+  background: var(--ink-high);
+}
+
+.flow-tabs input:focus-visible + label {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.flow-hint {
+  display: none;
+  margin-block-end: 0.5rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 48rem) {
+  .prose .flow-hint {
+    display: block;
+  }
+}
+
+.flow-canvas {
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--ink);
+}
+
+.flow-canvas svg {
+  min-width: 46rem;
+  width: 100%;
+}
+
+.flow-columns rect {
+  fill: none;
+  stroke: var(--line);
+}
+
+.flow-columns text {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flow-opnsense rect {
+  fill: rgb(105 64 123 / 0.18);
+  stroke: var(--mauve-light);
+}
+
+.flow-node {
+  opacity: 0.38;
+  transition: opacity var(--slow) var(--ease);
+}
+
+.flow-node rect {
+  fill: var(--ink-raised);
+  stroke: var(--line-strong);
+  transition: stroke var(--fast) var(--ease);
+}
+
+.flow-name {
+  fill: var(--text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.flow-sub,
+.flow-pill text {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.flow-row-label {
+  fill: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.flow-pill rect {
+  fill: var(--ink-high);
+}
+
+.flow:has(#flow-vpn:checked) .flow-node[data-in~="vpn"],
+.flow:has(#flow-poste:checked) .flow-node[data-in~="poste"],
+.flow:has(#flow-lateral:checked) .flow-node[data-in~="lateral"],
+.flow:has(#flow-scan:checked) .flow-node[data-in~="scan"] {
+  opacity: 1;
+}
+
+.flow:has(#flow-vpn:checked) .flow-node[data-in~="vpn"] rect,
+.flow:has(#flow-poste:checked) .flow-node[data-in~="poste"] rect,
+.flow:has(#flow-lateral:checked) .flow-node[data-in~="lateral"] rect,
+.flow:has(#flow-scan:checked) .flow-node[data-in~="scan"] rect {
+  stroke: var(--pass);
+  stroke-width: 1.5;
+}
+
+.flow:has(#flow-vpn:checked) .flow-node[data-block~="vpn"],
+.flow:has(#flow-poste:checked) .flow-node[data-block~="poste"],
+.flow:has(#flow-lateral:checked) .flow-node[data-block~="lateral"],
+.flow:has(#flow-scan:checked) .flow-node[data-block~="scan"] {
+  opacity: 1;
+}
+
+.flow:has(#flow-vpn:checked) .flow-node[data-block~="vpn"] rect,
+.flow:has(#flow-poste:checked) .flow-node[data-block~="poste"] rect,
+.flow:has(#flow-lateral:checked) .flow-node[data-block~="lateral"] rect,
+.flow:has(#flow-scan:checked) .flow-node[data-block~="scan"] rect {
+  stroke: var(--orange);
+  stroke-width: 1.5;
+}
+
+.flow-path,
+.flow-badge,
+.flow-cross,
+.flow-steps {
+  display: none;
+}
+
+.flow:has(#flow-vpn:checked) [data-scenario="vpn"],
+.flow:has(#flow-poste:checked) [data-scenario="poste"],
+.flow:has(#flow-lateral:checked) [data-scenario="lateral"],
+.flow:has(#flow-scan:checked) [data-scenario="scan"] {
+  display: inline;
+}
+
+.flow-steps[data-scenario] {
+  margin-block-start: 1.25rem;
+}
+
+.flow:has(#flow-vpn:checked) .flow-steps[data-scenario="vpn"],
+.flow:has(#flow-poste:checked) .flow-steps[data-scenario="poste"],
+.flow:has(#flow-lateral:checked) .flow-steps[data-scenario="lateral"],
+.flow:has(#flow-scan:checked) .flow-steps[data-scenario="scan"] {
+  display: block;
+}
+
+.flow-path {
+  fill: none;
+  stroke-width: 2;
+}
+
+.flow-path-pass {
+  stroke: var(--pass);
+  stroke-dasharray: 7 6;
+  animation: flow 1.2s linear infinite;
+}
+
+.flow-path-block {
+  stroke: var(--orange);
+  stroke-dasharray: 3 5;
+  opacity: 0.8;
+}
+
+.flow-badge circle {
+  fill: var(--pass);
+}
+
+.flow-badge text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.flow-cross circle {
+  fill: var(--ink);
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+
+.flow-cross path {
+  stroke: var(--orange);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.flow-steps-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-block-end: 0.75rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.flow-steps-title span {
+  color: var(--pass);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.flow-steps-title span[data-verdict="block"] {
+  color: var(--orange-hover);
+}
+
+.prose .flow-steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem 1.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.prose .flow-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.flow-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: 50%;
+  background: var(--pass);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.flow-steps li.is-blocked::before {
+  content: "✕";
+  background: var(--orange);
+}
+
+/* Trois verrous WireGuard. */
+.prose .locks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .lock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-block-start: 3px solid var(--pass);
+  border-radius: 10px;
+  background: var(--ink-raised);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.lock-step {
+  color: var(--pass);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lock h3 {
+  color: var(--text);
+  font-size: 1.125rem;
+}
+
+/* Matrice des zones. */
+.zone-matrix {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--ink-raised);
+}
+
+.zone-matrix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.zone-matrix caption {
+  padding: 0.85rem 1.25rem;
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: start;
+}
+
+.zone-matrix thead th {
+  padding: 0.6rem 1.25rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.zone-matrix tbody tr {
+  border-block-start: 1px solid var(--line);
+}
+
+.zone-matrix tbody th,
+.zone-matrix td {
+  padding: 0.85rem 1.25rem;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.zone-matrix tbody th {
+  width: 11rem;
+  font-weight: 400;
+}
+
+.zone-matrix tbody th strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+}
+
+.zone-matrix tbody th span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.prose .zone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .zone-chips li {
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgb(111 181 142 / 0.5);
+  border-radius: 999px;
+  color: var(--pass);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.prose .zone-chips li[data-access="blocked"] {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.zone-chips del {
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 1.5px;
+}
+
 /* ---------- Profil ---------- */
 
 .profile-hero {
@@ -1340,34 +1760,30 @@ h3 {
   font-size: 0.8125rem;
 }
 
-.stack-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.stack-group {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
+/* Pratiques : une ligne par domaine, domaine à gauche, technologies à droite. */
+.practice-table {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--ink-raised);
 }
 
-.stack-group:first-child {
-  border-color: transparent;
-  background: var(--mauve);
+.practice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 1.15rem 1.5rem;
 }
 
-.stack-group:first-child .stack-list li {
-  background: rgb(24 19 31 / 0.35);
-  color: var(--text);
+.practice-row + .practice-row {
+  border-block-start: 1px solid var(--line);
 }
 
-.stack-group h3 {
-  font-size: 1.375rem;
+.practice-row dt {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
 .about-story {
@@ -1567,7 +1983,6 @@ h3 {
     .project-card,
     .note-card,
     .timeline-item,
-    .stack-group,
     .cert-card {
       animation: reveal linear both;
       animation-timeline: view();
@@ -1609,10 +2024,6 @@ h3 {
 
   .now-item:nth-child(n + 3) {
     border-block-start: 1px solid var(--line);
-  }
-
-  .stack-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1671,7 +2082,7 @@ h3 {
   }
 
   .now-board dl,
-  .stack-grid {
+  .practice-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1718,9 +2129,5 @@ h3 {
 
   .prose h2 {
     --number-width: 2.25rem;
-  }
-
-  .contact-band::before {
-    width: 60%;
   }
 }

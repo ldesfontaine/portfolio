@@ -29,18 +29,20 @@ const { sections } = profilePage;
   <div class="container">
     <section class="section" aria-labelledby="stack-title">
       <SectionHeader id="stack-title" kicker="01" title={sections.stack} />
-      <div class="stack-grid">
+      <dl class="practice-table">
         {
           profilePage.stack.map((group) => (
-            <div class="stack-group">
-              <h3>{group.domain}</h3>
-              <ul class="stack-list">
-                {group.items.map((item) => <li>{item}</li>)}
-              </ul>
+            <div class="practice-row">
+              <dt>{group.domain}</dt>
+              <dd>
+                <ul class="stack-list">
+                  {group.items.map((item) => <li>{item}</li>)}
+                </ul>
+              </dd>
             </div>
           ))
         }
-      </div>
+      </dl>
     </section>
 
     <section class="section about" aria-labelledby="about-title">

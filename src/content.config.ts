@@ -18,7 +18,7 @@ const themes = defineCollection({
 });
 
 const notes = defineCollection({
-  loader: glob({ pattern: "*.md", base: "src/content/notes" }),
+  loader: glob({ pattern: "*.{md,mdx}", base: "src/content/notes" }),
   schema: z.object({
     title: z.string(),
     excerpt: z.string(),
