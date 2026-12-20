@@ -15,13 +15,13 @@
   order: 3
   period: depuis 2022
   title: Homelab
-  subtitle: 2 mini-PC, un VPS et un Raspberry Pi 5. Docker, Zero Trust, IaC, monitoring, segmentation réseau.
+  subtitle: OPNsense et Proxmox sur deux mini-PC, réseau segmenté, administration uniquement par WireGuard.
   current: true
-- id: apid-ba186
+- id: apid-cdd
   order: 4
   period: juil. — sept. 2025
-  title: POC Simulation de crise — APID × BA186
-  subtitle: CDD. Seul sur le projet, autoformation LangGraph/LangChain, présentation aux gradés.
+  title: CDD Développeur — APID
+  subtitle: POC d'outil pédagogique à base d'agents IA. Seul sur le projet, autoformation LangGraph/LangChain.
 - id: miage
   order: 5
   period: 2024 — 2025

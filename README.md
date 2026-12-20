@@ -16,7 +16,7 @@ le contenu est versionné dans ce dépôt et validé au build.
 | Parcours (profil) | `src/content/timeline.yaml` |
 | Certifications | `src/content/certifications.yaml` |
 | CV PDF | `public/cv/Desfontaine_Lucas_CV.pdf` |
-| Images d'une Note | `src/assets/notes/`, référencées en Markdown par chemin relatif |
+| Images d'une Note | `src/assets/`, référencées en Markdown par chemin relatif |
 
 Les champs attendus sont décrits dans `src/content.config.ts`. Un champ
 manquant, une date invalide ou un thème inconnu fait échouer le build : rien

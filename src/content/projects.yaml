@@ -7,13 +7,13 @@
   status: active
   stack: [Go, SQLite, Ed25519]
   repository: https://github.com/ldesfontaine/kagu
-  note: kagu-administrer-sans-perdre-de-vue
+  note: kagu-presentation
 - id: homelab
   order: 2
   name: Homelab
-  summary: Services de la famille auto-hébergés sans aucun port ouvert sur la box. OPNsense bare-metal, Proxmox, tunnels WireGuard sortants vers un VPS frontal.
+  summary: Reconstruit de zéro, volontairement minimaliste. OPNsense sur son propre matériel, Proxmox sur ZFS, administration 100 % privée par WireGuard.
   status: active
-  stack: [OPNsense, Proxmox, Ansible, WireGuard]
+  stack: [OPNsense, Proxmox, ZFS, WireGuard]
   note: homelab-presentation
 - id: phantom-ir
   order: 3

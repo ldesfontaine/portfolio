@@ -634,10 +634,9 @@ ul {
 }
 
 .prose h2 {
+  --number-width: 2.5rem;
   counter-increment: section;
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  align-items: baseline;
+  padding-inline-start: var(--number-width);
   margin-block-start: 2.6em;
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.125rem);
@@ -646,11 +645,36 @@ ul {
 }
 
 .prose h2::before {
+  /* Numéro en retrait suspendu, posé sur la ligne de base du titre. */
   content: counter(section, decimal-leading-zero);
+  display: inline-block;
+  inline-size: var(--number-width);
+  margin-inline-start: calc(-1 * var(--number-width));
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--accent);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.25rem;
+}
+
+.prose ul {
+  list-style: square;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li::marker {
+  color: var(--accent);
+}
+
+.prose li + li {
+  margin-block-start: 0.5em;
 }
 
 .prose strong {
@@ -967,7 +991,7 @@ ul {
   }
 
   .prose h2 {
-    grid-template-columns: 2rem minmax(0, 1fr);
+    --number-width: 2rem;
   }
 }
 

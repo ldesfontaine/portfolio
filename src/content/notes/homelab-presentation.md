@@ -1,52 +1,40 @@
 ---
-title: "Homelab : reprendre le contrôle de mes services"
-excerpt: "Infrastructure auto-hébergée pour mon portfolio, les services privés de la famille (vault, fichiers) et faire du DevSecOps en conditions réelles. Zéro port ouvert sur la box, tout passe par un VPS frontal et des tunnels sortants."
-publishedAt: 2026-05-14
-readingTime: 8
-tags: [Proxmox, OPNsense, Ansible, WireGuard, Pangolin]
+title: "Homelab : tout raser, garder l'essentiel"
+excerpt: "Le homelab a été reconstruit de zéro autour d'une idée simple : un accès d'administration 100 % privé par WireGuard, un pare-feu dédié et le moins de briques possible."
+publishedAt: 2026-12-20
+readingTime: 3
+tags: [OPNsense, Proxmox, WireGuard, ZFS]
 themes: [homelab]
 ---
 
-## Le problème
+## Ce qui a changé
 
-Je voulais arrêter de filer mes données sensibles à des SaaS dont je dépends complètement. Le vault de mots de passe chez un éditeur tiers, les fichiers partagés famille chez Google, le portfolio chez Vercel : chaque service m'enferme un peu plus et je ne contrôle rien de ce qui se passe en dessous.
+La version précédente reposait sur un VPS frontal, des tunnels sortants et une pile de services exposés. J'ai tout rasé. Le VPS est abandonné, il n'y a plus de tunnel Cloudflare ni de service publié depuis la maison.
 
-L'autre motivation : me former DevOps sur du vrai, pas sur un tuto. Monter une stack qui tourne 24/7, avec de la donnée que j'ai pas envie de perdre, ça force une rigueur que les tutos sandbox ne donnent jamais. Si je casse Authentik le mardi soir, c'est la famille qui peut plus accéder au vault le mercredi matin. Ça change tout dans la façon d'aborder l'archi.
+Ce qui reste est volontairement minimaliste : un pare-feu, un hyperviseur, un VPN. Chaque brique ajoutée devra justifier sa place.
 
-## L'approche
+## L'accès : privé, par WireGuard uniquement
 
-Une maison **totalement fermée côté Internet,** aucun port forward sur la LiveBox, aucun DMZ Host, ni maintenant ni jamais. Toute l'exposition publique passe par un petit VPS Hetzner à 5 €/mois qui sert de frontal. Deux tunnels WireGuard **sortants** depuis la maison maintiennent la liaison : un pour les services publics (via Pangolin/Newt), un pour l'admin externe (hub WG sur le VPS où le laptop et OPNsense sont peers). Conséquence : mon IP publique maison n'apparaît dans aucun scan Shodan exploitable.
+Rien n'est publié sur Internet. L'administration passe exclusivement par un VPN WireGuard terminé sur le pare-feu. C'est le seul point d'entrée depuis l'extérieur ; sans clé de pair valide, il ne répond pas.
 
-![Schéma des flux d'exposition réseau du homelab : aucun port ouvert sur la box, deux tunnels WireGuard sortants vers un VPS Hetzner.](../../assets/notes/homelab-architecture.svg)
+Un port physique de secours sur le pare-feu, hors de la segmentation, garde un accès local complet si une règle ou le VPN casse.
 
-À l'intérieur, segmentation VLAN stricte sur OPNsense bare-metal : 7 zones (MGMT, LAN, IOT, EXPOSED, SVC_PRIV, LAB, BACKUP) avec une matrice firewall en zero-trust. Tout est `DENY` par défaut, chaque flux est justifié. Une compromission dans la DMZ (où vit le terminus du tunnel public) ne peut pas remonter vers Authentik ou les backups.
+## Le réseau : OPNsense sur son propre matériel
 
-Authentik centralise l'identité (SSO + MFA TOTP obligatoire), Vaultwarden et Filebrowser-Quantum se branchent en OIDC. PBS sur Raspberry Pi 5 avec ZFS mirror chiffré LUKS pour la sauvegarde 3-2-1, plus un disque cold offsite chez la famille. Tout est déployé via Ansible : si la baraque brûle, je reconstruis depuis le repo Git.
+OPNsense tourne en bare-metal sur un mini-PC dédié, séparé de l'hyperviseur. Si Proxmox tombe, le réseau et l'accès de diagnostic restent debout.
 
-## Pourquoi un VPS-relay plutôt qu'un port forward classique
+Le réseau est découpé en zones : administration, postes, services, lab et DMZ. La zone services ne peut pas joindre l'administration. Le lab et la DMZ n'ont accès qu'à Internet.
 
-C'est le choix le plus contre-intuitif de l'archi. L'approche standard, c'est d'ouvrir UDP/51820 sur la box pour le tunnel d'admin et basta. Simple, zéro dépendance tierce.
+Côté visibilité, le résolveur DNS bloque les domaines malveillants connus via des listes de blocage, et NetFlow garde une trace des flux.
 
-Je l'ai écarté pour trois raisons. D'abord la cohérence : les services publics passent déjà par un tunnel sortant vers le VPS (Pangolin/Newt), pourquoi traiter l'admin différemment ? Faire pareil partout, c'est une doc plus simple à raisonner et un runbook unifié. Ensuite la surface d'attaque : avec zéro port ouvert, mon IP maison n'apparaît dans aucune liste de cibles exploitables. Enfin le futur : si je déménage un jour dans une zone CGNAT, l'archi marche déjà sans rien changer.
+## L'hyperviseur : Proxmox sur ZFS
 
-Le trade-off assumé : le VPS devient un SPOF pour l'admin distant. Mitigations en place : port de secours sur OPNsense toujours disponible quand je suis sur place, SLA Hetzner à 99,9 %, et reconstruction du VPS via Ansible en 30 minutes, documentée. Hetzner est down 8 h max par an en théorie, en pratique nettement moins. J'ai jugé que la cohérence architecturale valait ce risque.
+Proxmox VE tourne sur un second mini-PC, avec un stockage ZFS. L'accès est restreint à un compte, par clé SSH uniquement. Les VM partent d'un modèle Debian 13 cloud. Pour l'instant, une seule VM de travail tourne, dans la zone services, sans autre droit que la sortie vers Internet.
 
-## Pourquoi Proxmox + OPNsense bare-metal et pas tout-en-un
+## En pause, volontairement
 
-Tentation forte au début : virtualiser OPNsense sous Proxmox pour avoir un seul boîtier. Refusé pour une raison simple : si Proxmox plante, le réseau plante aussi. Pas de réseau, pas d'accès à l'hyperviseur pour le diagnostiquer. Cercle vicieux idiot.
+Pas de cluster Kubernetes, pas d'autres VM, pas de serveur de sauvegarde dédié pour le moment. Le code vit sur GitHub et mes notes sont synchronisées entre deux machines. C'est une limite assumée : il n'y a pas encore de vraie stratégie de sauvegarde 3-2-1.
 
-OPNsense tourne donc sur son propre mini PC fanless (CWWK N150), Proxmox sur un autre. Quand l'un tombe, l'autre peut servir de point d'entrée pour le diag. Deux euros de plus en électricité, indépendance totale en échange.
+## La suite
 
-## Limites & recul
-
-C'est une archi pour 5-10 utilisateurs (famille), pas pour de la prod entreprise. Authentik est en single-instance : si le LXC se vautre, plus de SSO le temps du restore PBS (30 min max). Acceptable pour ce contexte, inacceptable pour de la prod. Pareil pour Vaultwarden, Traefik interne, Pangolin sur le VPS : pas de HA, mais des backups quotidiens et une procédure DR testée.
-
-Avec le recul, le plus gros piège a été le déclic NTP. OIDC est ultra-sensible aux décalages d'horloge (tokens rejetés si dérive > 30 s). J'ai mis du temps à comprendre pourquoi mon login Vaultwarden bouclait silencieusement après un snapshot Proxmox : c'était la VM qui repartait sans NTP au reboot. Depuis, `chrony` est dans le rôle Ansible `common`, posé partout par défaut.
-
-L'autre limite : la LiveBox 6 est imposée par Orange et le canal CWMP/TR-069 n'est pas désactivable. Donc même avec zéro port ouvert, Orange garde un canal de gestion opérateur sur la box. OPNsense fait barrage en aval, mais la LiveBox elle-même reste une boîte noire. À terme, passage en PPPoE direct envisagé pour la virer complètement — gris côté CGV, à voir.
-
-## Ce que j'en retiens
-
-Un homelab où tourne du vrai service famille, c'est un terrain d'apprentissage incomparable. Ça force à réfléchir blast radius avant de cliquer, à écrire des runbooks parce que dans 6 mois j'aurai oublié, à tester les restores parce qu'un backup non testé n'existe pas. Le jour où j'ai testé le DR complet d'Authentik et que ça a marché en 28 minutes, j'ai compris que la doc valait autant que le code.
-
-L'autre truc : l'IaC change tout. Quand chaque LXC est reproductible via un rôle Ansible, casser n'est plus un drame, c'est un test. Le réflexe « je sauvegarde la config avant de toucher » devient « je commit avant de toucher ». Ça libère mentalement.
+La prochaine étape est la visibilité sur ce qui arrive de l'extérieur : un IDS passif (Suricata) sur OPNsense, pour voir les tentatives sans bloquer à l'aveugle.
