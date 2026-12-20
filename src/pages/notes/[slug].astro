@@ -1,0 +1,89 @@
+---
+import { render } from "astro:content";
+
+import { labels } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+import { formatDate, getNotes, getThemeTitles, toIsoDate, type Note } from "../../lib/notes";
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+interface Props {
+  note: Note;
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const themeTitles = await getThemeTitles();
+const themes = note.data.themes.map((theme) => ({
+  id: theme.id,
+  title: themeTitles.get(theme.id),
+}));
+---
+
+<Base title={note.data.title} description={note.data.excerpt} type="article">
+  <article class="article">
+    <header class="article-header">
+      <div class="container article-header-inner">
+        <a class="back-link" href="/notes"><span aria-hidden="true">←</span> {labels.backToNotes}</a>
+        <p class="article-meta">
+          {themes.map((theme) => <a class="chip" href={`/notes?theme=${theme.id}`}>{theme.title}</a>)}
+          <time datetime={toIsoDate(note.data.publishedAt)}>{formatDate(note.data.publishedAt, "long")}</time>
+          <span>{labels.readingTime(note.data.readingTime)} de lecture</span>
+        </p>
+        <h1>{note.data.title}</h1>
+        <p class="article-lead">{note.data.excerpt}</p>
+        {
+          note.data.tags.length > 0 && (
+            <ul class="stack-list" aria-label="Mots-clés">
+              {note.data.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container article-body">
+      {
+        note.data.notice && (
+          <aside class="notice">
+            <strong>Statut</strong>
+            <p>{note.data.notice}</p>
+          </aside>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="article-footer">
+        {
+          themes.map((theme) => (
+            <a class="footer-card" href={`/notes?theme=${theme.id}`}>
+              <span>{labels.sameTheme}</span>
+              <strong>{theme.title}</strong>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+        {
+          note.data.repository && (
+            <a class="footer-card" href={note.data.repository} rel="noopener">
+              <span>{labels.repository}</span>
+              <strong>{note.data.repository.replace("https://github.com/", "")}</strong>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+        <a class="footer-card" href="/notes">
+          <span>Explorer</span>
+          <strong>{labels.backToNotes}</strong>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </footer>
+    </div>
+  </article>
+</Base>

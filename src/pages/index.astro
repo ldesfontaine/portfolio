@@ -1,0 +1,85 @@
+---
+import { getCollection } from "astro:content";
+
+import NoteCard from "../components/NoteCard.astro";
+import Portrait from "../components/Portrait.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { home, identity, labels } from "../data/site";
+import Base from "../layouts/Base.astro";
+import { getNotes, getThemeTitles } from "../lib/notes";
+import { byOrder } from "../lib/order";
+
+const notes = await getNotes();
+const themeTitles = await getThemeTitles();
+const projects = byOrder(await getCollection("projects"));
+const [featuredNote, ...otherNotes] = notes.slice(0, home.notesLimit);
+
+const [before, after] = home.title.split(home.titleHighlight);
+---
+
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">{home.eyebrow}</p>
+        <h1 id="hero-title">
+          {before}<em>{home.titleHighlight}</em>{after}
+        </h1>
+        <p class="hero-description">{home.description}</p>
+        <p class="hero-actions">
+          <a class="button button-primary" href="/notes">
+            {labels.allNotes} <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="button button-ghost" href="#projets">{home.projectsTitle}</a>
+        </p>
+      </div>
+      <Portrait name={identity.name} caption={home.portraitCaption} />
+    </div>
+
+    <div class="container">
+      <section class="now-board" aria-labelledby="now-title">
+        <h2 id="now-title" class="now-board-title">
+          <span class="pulse" aria-hidden="true"></span>{home.nowTitle}
+        </h2>
+        <dl>
+          {
+            home.now.map((item) => (
+              <div class:list={["now-item", { "is-link": Boolean(item.href) }]}>
+                <dt>{item.label}</dt>
+                <dd class="now-value">
+                  {item.href ? <a href={item.href}>{item.value}</a> : item.value}
+                </dd>
+                <dd class="now-detail">{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
+  </section>
+
+  <section class="section" id="projets" aria-labelledby="projects-title">
+    <div class="container">
+      <SectionHeader id="projects-title" kicker="01 — Travaux" title={home.projectsTitle} intro={home.projectsIntro} />
+      <div class="project-grid">
+        {projects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="notes-title">
+    <div class="container">
+      <SectionHeader
+        id="notes-title"
+        kicker="02 — Écrits"
+        title={home.notesTitle}
+        link={{ href: "/notes", label: `${labels.allNotes} (${notes.length})` }}
+      />
+      <div class="home-notes">
+        {featuredNote && <NoteCard note={featuredNote} themeTitles={themeTitles} featured />}
+        {otherNotes.map((note) => <NoteCard note={note} themeTitles={themeTitles} />)}
+      </div>
+    </div>
+  </section>
+</Base>

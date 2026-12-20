@@ -1,0 +1,17 @@
+---
+import { wireguardLocks } from "../../data/homelab";
+---
+
+<ol class="locks">
+  {
+    wireguardLocks.map((lock, index) => (
+      <li class="lock">
+        <p class="lock-step">
+          Verrou {index + 1} · {lock.question}
+        </p>
+        <h3>{lock.title}</h3>
+        <p>{lock.text}</p>
+      </li>
+    ))
+  }
+</ol>

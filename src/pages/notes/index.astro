@@ -1,0 +1,102 @@
+---
+import { getCollection } from "astro:content";
+
+import NoteCard from "../../components/NoteCard.astro";
+import { notesPage } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+import { getNotes, getThemeTitles } from "../../lib/notes";
+import { byOrder } from "../../lib/order";
+
+const notes = await getNotes();
+const themeTitles = await getThemeTitles();
+const themes = byOrder(await getCollection("themes"));
+
+const countFor = (themeId: string) =>
+  notes.filter((note) => note.data.themes.some((theme) => theme.id === themeId)).length;
+
+/** Valeur du filtre « sans thème » : ne peut pas entrer en collision avec un identifiant de thème du YAML. */
+const NO_THEME = "_sans-theme";
+
+const filters = [
+  { value: "", label: notesPage.allLabel, count: notes.length },
+  ...themes.map((theme) => ({
+    value: theme.id,
+    label: theme.data.title,
+    count: countFor(theme.id),
+  })),
+  {
+    value: NO_THEME,
+    label: notesPage.noThemeLabel,
+    count: notes.filter((note) => note.data.themes.length === 0).length,
+  },
+].filter((filter) => filter.count > 0);
+---
+
+<Base title={notesPage.title} description={notesPage.description}>
+  <div class="container">
+    <header class="page-header">
+      <p class="kicker">{notes.length} Notes</p>
+      <h1>{notesPage.title}</h1>
+      <p>{notesPage.intro}</p>
+    </header>
+
+    <!-- Sans JavaScript, toutes les Notes restent visibles et le filtre reste masqué. -->
+    <div class="theme-filter" role="group" aria-label="Filtrer par thème" data-no-theme={NO_THEME} hidden>
+      {
+        filters.map((filter) => (
+          <button type="button" data-filter={filter.value} aria-pressed="false" aria-controls="notes-list">
+            {filter.label}
+            <span>{filter.count}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div id="notes-list" class="notes-grid">
+      {notes.map((note) => <NoteCard note={note} themeTitles={themeTitles} />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Filtre progressif : lit ?theme=, masque les Notes hors thème et garde l'URL partageable.
+  // La transition passe par l'API View Transitions quand elle existe et que le mouvement est accepté.
+  const group = document.querySelector<HTMLElement>(".theme-filter");
+  const cards = document.querySelectorAll<HTMLElement>("#notes-list [data-themes]");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (group) {
+    const noTheme = group.dataset.noTheme ?? "";
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
+    const known = new Set(buttons.map((button) => button.dataset.filter ?? ""));
+
+    const apply = (filter: string) => {
+      for (const button of buttons) {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      }
+      for (const card of cards) {
+        const themes = (card.dataset.themes ?? "").split(" ").filter(Boolean);
+        card.hidden = !(filter === "" || (filter === noTheme ? themes.length === 0 : themes.includes(filter)));
+      }
+    };
+
+    const requested = new URLSearchParams(location.search).get("theme") ?? "";
+    apply(known.has(requested) ? requested : "");
+    group.hidden = false;
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter ?? "";
+        if (document.startViewTransition && !reduceMotion.matches) {
+          document.startViewTransition(() => apply(filter));
+        } else {
+          apply(filter);
+        }
+        const url = new URL(location.href);
+        if (filter) url.searchParams.set("theme", filter);
+        else url.searchParams.delete("theme");
+        history.replaceState(null, "", url);
+      });
+    }
+  }
+</script>

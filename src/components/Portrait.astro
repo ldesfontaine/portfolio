@@ -1,0 +1,34 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/lucas-portrait-illustrated.png";
+
+interface Props {
+  /** Ligne affichée dans le cartouche superposé ; absent = pas de cartouche. */
+  caption?: string;
+  name: string;
+  variant?: "hero" | "compact";
+}
+
+const { caption, name, variant = "hero" } = Astro.props;
+---
+
+<figure class:list={["portrait", `portrait-${variant}`]}>
+  <div class="portrait-frame">
+    <Image
+      src={portrait}
+      alt={`Portrait illustré de ${name}`}
+      widths={[360, 540, 720, 960]}
+      sizes={variant === "hero" ? "(max-width: 56rem) 80vw, 34vw" : "(max-width: 56rem) 60vw, 22vw"}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  {
+    caption && (
+      <figcaption class="portrait-caption">
+        <span>{name}</span>
+        <strong>{caption}</strong>
+      </figcaption>
+    )
+  }
+</figure>

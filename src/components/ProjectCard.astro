@@ -1,0 +1,44 @@
+---
+import { getEntry, type CollectionEntry } from "astro:content";
+
+import { labels } from "../data/site";
+import ProjectVisual from "./ProjectVisual.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { name, summary, status, stack, repository, featured, visual } = project.data;
+const note = project.data.note && (await getEntry(project.data.note));
+---
+
+<article class:list={["project-card", { "is-featured": featured }]} data-status={status}>
+  {visual && <div class="project-card-visual"><ProjectVisual visual={visual} /></div>}
+  <div class="project-card-body">
+    <header>
+      <h3>{name}</h3>
+      <span class="status" data-status={status}>{labels.projectStatus[status]}</span>
+    </header>
+    <p>{summary}</p>
+    <ul class="stack-list" aria-label={`Technologies de ${name}`}>
+      {stack.map((item) => <li>{item}</li>)}
+    </ul>
+    <p class="project-card-actions">
+      {
+        note && (
+          <a class="text-link" href={`/notes/${note.id}`}>
+            {labels.readNote} <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        )
+      }
+      {
+        repository && (
+          <a class="text-link text-link-quiet" href={repository} rel="noopener">
+            {labels.repository} <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+    </p>
+  </div>
+</article>

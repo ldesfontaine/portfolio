@@ -1,0 +1,10 @@
+# Anciennes URL du site Next.js/Payload (Cloudflare Pages, 301 permanentes).
+/travaux        /notes   301
+/projets        /notes   301
+/projets/*      /notes   301
+/a-propos       /profil  301
+/parcours       /profil  301
+/notes/kagu-administrer-sans-perdre-de-vue  /notes/kagu-presentation  301
+# CV retiré en attendant une version à jour.
+/api/media/file/Desfontaine_Lucas_CV_Alternance_DevSecOps.pdf  /profil  302
+/cv/*                                                          /profil  302

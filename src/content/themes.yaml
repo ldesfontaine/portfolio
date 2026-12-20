@@ -1,0 +1,7 @@
+# Thèmes : étiquettes qui regroupent des Notes, triées par `order` croissant.
+- id: homelab
+  order: 1
+  title: Homelab
+- id: kagu
+  order: 2
+  title: Kagu

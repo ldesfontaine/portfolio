@@ -1,0 +1,38 @@
+---
+import { zoneMatrix } from "../../data/homelab";
+---
+
+<div class="zone-matrix">
+  <table>
+    <caption>Ce que chaque source a le droit de joindre. Barré : refusé par le pare-feu.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Depuis</th>
+        <th scope="col">Peut joindre</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        zoneMatrix.map((row) => (
+          <tr>
+            <th scope="row">
+              <strong>{row.source}</strong>
+              <span>{row.detail}</span>
+            </th>
+            <td>
+              <ul class="zone-chips">
+                {row.allowed.map((target) => <li data-access="allowed">{target}</li>)}
+                {row.blocked.map((target) => (
+                  <li data-access="blocked">
+                    <del>{target}</del>
+                    <span class="visually-hidden"> (refusé)</span>
+                  </li>
+                ))}
+              </ul>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

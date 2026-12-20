@@ -1,0 +1,123 @@
+---
+/**
+ * Schéma de principe « par où passent les paquets » : origine → pare-feu
+ * (trois contrôles) → destination. Les onglets sont des boutons radio ; la
+ * feuille de style affiche le trajet coché (sélecteur :has), sans JavaScript.
+ * Les textes viennent de src/data/homelab.ts ; ce fichier ne porte que la géométrie.
+ */
+import { firewallChecks, scenarios, type Check } from "../../data/homelab";
+
+const rowY = (index: number) => 106 + index * 54;
+
+const entry = "M240 142 C 266 142 270 128 296 128";
+const connectors = "M430 150 V 160 M430 204 V 214";
+const toService = "M564 236 C 604 236 600 101 630 101";
+const toRejected = "M564 236 C 600 236 604 215 630 215";
+
+const glyph: Record<Check, string> = {
+  pass: "M-4.5 0 L-1.5 3.5 L4.5 -3.5",
+  block: "M-4 -4 L4 4 M4 -4 L-4 4",
+  skip: "M-4 0 H4",
+};
+---
+
+<figure class="flow" aria-label="Par où passent les paquets, selon le trajet choisi">
+  <div class="flow-tabs" role="radiogroup" aria-label="Choisir un trajet">
+    {
+      scenarios.map((scenario, index) => (
+        <>
+          <input type="radio" name="flow-scenario" id={`flow-${scenario.id}`} value={scenario.id} checked={index === 0} />
+          <label for={`flow-${scenario.id}`} data-verdict={scenario.verdict}>
+            {scenario.label}
+          </label>
+        </>
+      ))
+    }
+  </div>
+
+  <p class="flow-hint" aria-hidden="true">Faire glisser le schéma →</p>
+  <div class="flow-canvas">
+    <svg viewBox="0 0 860 290" role="img" aria-labelledby="flow-svg-title">
+      <title id="flow-svg-title">
+        Schéma de principe : un paquet part d'une origine, passe les trois contrôles du pare-feu, puis atteint le service ou est rejeté.
+      </title>
+
+      <g class="flow-heading">
+        <text x="20" y="26">Origine</text>
+        <text x="280" y="26">Pare-feu</text>
+        <text x="630" y="26">Destination</text>
+      </g>
+
+      <g class="flow-node is-lit">
+        <rect x="20" y="100" width="220" height="84" rx="10" />
+        {
+          scenarios.map((scenario) => (
+            <g class="flow-only" data-scenario={scenario.id}>
+              <text class="flow-name" x="40" y="136">{scenario.origin.name}</text>
+              <text class="flow-sub" x="40" y="160">{scenario.origin.detail}</text>
+            </g>
+          ))
+        }
+      </g>
+
+      <g class="flow-firewall">
+        <rect x="280" y="44" width="300" height="230" rx="12" />
+        <text class="flow-name" x="300" y="74">OPNsense</text>
+        <text class="flow-sub" x="300" y="92">seul point de passage entre zones</text>
+      </g>
+      {
+        firewallChecks.map((check, index) => (
+          <g class="flow-node is-lit flow-row">
+            <rect x="296" y={rowY(index)} width="268" height="44" rx="8" />
+            <text class="flow-row-label" x="314" y={rowY(index) + 19}>{check.question}</text>
+            <text class="flow-sub" x="314" y={rowY(index) + 35}>{check.detail}</text>
+          </g>
+        ))
+      }
+
+      <g class="flow-node flow-service" data-in={scenarios.filter((s) => s.verdict === "pass").map((s) => s.id).join(" ")}>
+        <rect x="630" y="64" width="210" height="74" rx="10" />
+        <text class="flow-name" x="650" y="96">Service</text>
+        <text class="flow-sub" x="650" y="118">dans la zone autorisée</text>
+      </g>
+      <g class="flow-node flow-rejected" data-block={scenarios.filter((s) => s.verdict === "block").map((s) => s.id).join(" ")}>
+        <rect x="630" y="178" width="210" height="74" rx="10" />
+        <text class="flow-name" x="650" y="210">Rejeté</text>
+        <text class="flow-sub" x="650" y="232">le paquet est abandonné</text>
+      </g>
+
+      {
+        scenarios.map((scenario) => (
+          <g class="flow-only" data-scenario={scenario.id}>
+            <path
+              class="flow-path flow-path-pass"
+              d={scenario.verdict === "pass" ? `${entry} ${connectors} ${toService}` : `${entry} ${connectors}`}
+            />
+            {scenario.verdict === "block" && <path class="flow-path flow-path-block" d={toRejected} />}
+            {scenario.checks.map((check, index) => (
+              <g class="flow-mark" data-check={check} transform={`translate(540 ${rowY(index) + 22})`}>
+                <circle r="11" />
+                <path d={glyph[check]} />
+              </g>
+            ))}
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+
+  {
+    scenarios.map((scenario) => (
+      <div class="flow-steps flow-only" data-scenario={scenario.id}>
+        <p class="flow-steps-title">
+          {scenario.origin.name} → {scenario.verdict === "pass" ? "service" : "rejeté"}
+          <span data-verdict={scenario.verdict}>{scenario.verdict === "pass" ? "ça passe" : "bloqué"}</span>
+        </p>
+        <ol>
+          {scenario.steps.map((step) => <li>{step}</li>)}
+          {scenario.blockedAt && <li class="is-blocked">{scenario.blockedAt}</li>}
+        </ol>
+      </div>
+    ))
+  }
+</figure>

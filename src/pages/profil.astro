@@ -1,0 +1,93 @@
+---
+import { getCollection } from "astro:content";
+
+import Portrait from "../components/Portrait.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { Content as AboutStory } from "../data/a-propos.md";
+import { identity, labels, profilePage } from "../data/site";
+import Base from "../layouts/Base.astro";
+import { byOrder } from "../lib/order";
+
+const timeline = byOrder(await getCollection("timeline"));
+const certifications = byOrder(await getCollection("certifications"));
+const { sections } = profilePage;
+---
+
+<Base title={profilePage.title} description={profilePage.description}>
+  <header class="profile-hero">
+    <div class="container profile-hero-grid">
+      <div class="profile-hero-copy">
+        <p class="kicker">{identity.role}</p>
+        <h1>{identity.name}</h1>
+        <p>{profilePage.intro}</p>
+        <p class="profile-location"><span class="pulse" aria-hidden="true"></span>{identity.location}</p>
+      </div>
+      <Portrait name={identity.name} variant="compact" />
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="section" aria-labelledby="stack-title">
+      <SectionHeader id="stack-title" kicker="01" title={sections.stack} />
+      <dl class="practice-table">
+        {
+          profilePage.stack.map((group) => (
+            <div class="practice-row">
+              <dt>{group.domain}</dt>
+              <dd>
+                <ul class="stack-list">
+                  {group.items.map((item) => <li>{item}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="section about" aria-labelledby="about-title">
+      <SectionHeader id="about-title" kicker="02" title={sections.about} />
+      <div class="prose about-story">
+        <AboutStory />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="timeline-title">
+      <SectionHeader id="timeline-title" kicker="03" title={sections.timeline} />
+      <ol class="timeline">
+        {
+          timeline.map((item) => (
+            <li class:list={["timeline-item", { "is-current": item.data.current }]} data-kind={item.data.kind}>
+              <p class="timeline-period">{item.data.period}</p>
+              <div class="timeline-card">
+                <p class="timeline-tags">
+                  <span class="timeline-kind">{labels.timelineKind[item.data.kind]}</span>
+                  {item.data.current && <span class="timeline-current">{labels.current}</span>}
+                </p>
+                <h3>{item.data.title}</h3>
+                <p>{item.data.subtitle}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="certifications-title">
+      <SectionHeader id="certifications-title" kicker="04" title={sections.certifications} />
+      <ul class="cert-grid">
+        {
+          certifications.map((certification) => (
+            <li class="cert-card" data-status={certification.data.status}>
+              <span class="status" data-status={certification.data.status === "obtained" ? "active" : "experiment"}>
+                {labels.certificationStatus[certification.data.status]}
+              </span>
+              <h3>{certification.data.name}</h3>
+              <p>{certification.data.organization}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>

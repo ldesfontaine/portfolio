@@ -1,75 +1,57 @@
 # Portfolio — Lucas Desfontaine
 
-Portfolio personnel consacré au DevSecOps, à la sécurité des infrastructures et
-aux projets que je construis pour apprendre.
+Site 100 % statique généré par [Astro](https://astro.build) et servi par
+Cloudflare Pages. Pas de serveur, pas de base de données, pas de back-office :
+le contenu est versionné dans ce dépôt et validé au build.
 
-Le site public s'organise autour de deux espaces :
+## Modifier le contenu
 
-- **Notes** : retours d'expérience, notions techniques et projets, avec des
-  thèmes facultatifs pour les regrouper ;
-- **Profil** : parcours, compétences, certifications et CV.
+| Contenu | Fichier |
+| --- | --- |
+| Identité, liens, accueil, textes d'interface | `src/data/site.ts` |
+| Récit « D'où je viens » (profil) | `src/data/a-propos.md` |
+| Notes (une par fichier, Markdown ou MDX) | `src/content/notes/*.{md,mdx}` |
+| Textes des schémas de la Note Homelab | `src/data/homelab.ts` |
+| Thèmes des Notes | `src/content/themes.yaml` |
+| Projets (accueil) | `src/content/projects.yaml` |
+| Parcours (profil) | `src/content/timeline.yaml` |
+| Certifications | `src/content/certifications.yaml` |
+| Images d'une Note | `src/assets/`, référencées en Markdown par chemin relatif |
 
-Le contenu est administré avec Payload CMS depuis `/admin`. Le site et le
-back-office vivent dans la même application.
+Les champs attendus sont décrits dans `src/content.config.ts`. Un champ
+manquant, une date invalide ou un thème inconnu fait échouer le build : rien
+de cassé n'est publié. Les listes YAML s'affichent par `order` croissant.
 
-## Stack
+Pour ajouter une Note : créer `src/content/notes/<slug>.md` avec l'en-tête
+d'une Note existante. L'URL sera `/notes/<slug>`.
 
-- Next.js 16, React 19 et TypeScript strict ;
-- Payload CMS 3 ;
-- SQLite pour le contenu et les analytics ;
-- GoatCounter auto-hébergé pour les statistiques ;
-- Docker pour le déploiement.
+## Développer
 
-## Lancer le projet
-
-Prérequis : Node.js 22 et npm.
-
-```bash
-git clone https://github.com/ldesfontaine/portfolio.git
-cd portfolio
-npm install
-cp .env.example .env
-```
-
-Remplace ensuite `PAYLOAD_SECRET` dans `.env` par une valeur générée localement :
+Prérequis : Node.js 22 (voir `.node-version`).
 
 ```bash
-openssl rand -base64 48
+npm ci
+npm run dev      # http://localhost:4321
+npm run check    # types et contenu
+npm run build    # sortie statique dans dist/
+npm run preview  # sert dist/
 ```
 
-Puis démarre l'application :
+## Déployer sur Cloudflare Pages
 
-```bash
-npm run dev
-```
+Projet Pages relié au dépôt GitHub :
 
-- Site : <http://localhost:3000>
-- Administration : <http://localhost:3000/admin>
+- commande de build : `npm run build`
+- répertoire de sortie : `dist`
+- version de Node : lue dans `.node-version`
 
-Pour tester l'image complète avec ses volumes Docker :
-
-```bash
-docker compose up -d --build
-```
-
-## Vérifications
-
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-```
-
-## Données et sauvegardes
-
-Les fichiers `.env`, les bases SQLite, les médias locaux et les sauvegardes sont
-ignorés par Git et exclus du contexte de l'image Docker. En production, les
-données vivent dans les volumes `portfolio-data` et `portfolio-media`.
+`public/_headers` fixe la CSP et les en-têtes de sécurité, `public/_redirects`
+redirige les anciennes URL du site Next.js. L'URL canonique est `site` dans
+`astro.config.mjs` (et le sitemap de `public/robots.txt`) : la changer avec le
+domaine personnalisé.
 
 ## Documentation
 
-- [Déploiement et restauration](docs/DEPLOIEMENT.md)
 - [Charte éditoriale et visuelle](docs/CHARTE-PORTFOLIO.md)
 - [Exigences qualité](QUALITE.md)
 

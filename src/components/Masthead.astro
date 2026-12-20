@@ -1,0 +1,24 @@
+---
+const links = [
+  { href: "/notes", label: "Notes" },
+  { href: "/profil", label: "Profil" },
+];
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="masthead">
+  <div class="container masthead-inner">
+    <a class="wordmark" href="/" aria-label="Accueil — Lucas Desfontaine">lucas<span>.</span>desf</a>
+    <nav class="masthead-nav" aria-label="Navigation principale">
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,53 @@
+---
+title: "Homelab : par où passent les paquets"
+excerpt: "Un pare-feu qui sépare le réseau en zones, un tunnel WireGuard comme seule porte d'entrée : ce que vérifie le pare-feu, trajet par trajet."
+publishedAt: 2026-12-20
+readingTime: 5
+tags: [OPNsense, WireGuard, Segmentation, Proxmox, ZFS]
+themes: [homelab]
+---
+
+import FlowDiagram from "../../components/homelab/FlowDiagram.astro";
+import WireGuardLocks from "../../components/homelab/WireGuardLocks.astro";
+import ZoneMatrix from "../../components/homelab/ZoneMatrix.astro";
+
+Ce homelab héberge des services personnels sur deux mini-PC : un pare-feu OPNsense et un hyperviseur Proxmox. Rien n'y est publié sur Internet. Cette Note explique comment le réseau est découpé, puis suit un paquet selon l'endroit d'où il part.
+
+## Deux idées : une seule porte, des pièces fermées
+
+**Une seule porte.** Depuis Internet, la box opérateur ne redirige qu'un seul port UDP, celui de WireGuard, vers OPNsense. Tout accès distant passe par ce tunnel chiffré ; aucun service n'est exposé directement.
+
+**Des pièces fermées.** Derrière le pare-feu, le réseau est segmenté en zones isolées les unes des autres : l'administration d'un côté, les appareils du quotidien d'un autre, les services et les essais ailleurs. Deux zones ne se parlent jamais directement : tout paquet qui change de zone passe par le pare-feu et ses règles.
+
+## Par où passent les paquets
+
+Ce schéma de principe suit un paquet de son origine à sa destination. Pour chaque paquet, le pare-feu se pose trois questions : qui parle, d'où vers où, et faut-il laisser passer ? Choisissez un trajet pour voir où il passe et où il est coupé.
+
+<FlowDiagram />
+
+## WireGuard : trois verrous
+
+Entrer par le tunnel demande de passer trois contrôles successifs. Les deux premiers sont faits par WireGuard lui-même, le troisième par le pare-feu.
+
+<WireGuardLocks />
+
+## Chaque zone a son gardien
+
+Le pare-feu filtre ce qui **sort** d'une zone. Il garde la trace des connexions autorisées : les réponses reviennent donc toujours, sans règle supplémentaire. Le tableau résume ce que chaque source a le droit de joindre.
+
+<ZoneMatrix />
+
+## Le pare-feu sur son propre matériel
+
+OPNsense tourne directement sur un mini-PC dédié, pas dans une VM. Si l'hyperviseur tombe, le réseau et l'accès de diagnostic restent debout. Un port physique de secours, hors de la segmentation, garde un accès local complet si une règle ou le VPN casse.
+
+Proxmox tourne sur le second mini-PC, avec un stockage ZFS. Son interface d'administration vit dans la zone Administration ; l'accès se fait par clé SSH uniquement.
+
+## Ce qui veille en plus
+
+- **DNS filtrant** : le résolveur d'OPNsense bloque les domaines malveillants connus grâce à des listes de blocage.
+- **NetFlow** : les flux sont enregistrés, pour savoir après coup qui a parlé à qui.
+
+## Limites actuelles
+
+Il n'y a pas encore de serveur de sauvegarde dédié ni de stratégie 3-2-1. La prochaine étape est un IDS passif (Suricata) sur OPNsense, pour voir les tentatives depuis l'extérieur sans bloquer à l'aveugle.
