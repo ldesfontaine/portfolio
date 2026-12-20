@@ -1,0 +1,33 @@
+# Projets affichés sur l'accueil, triés par `order` croissant.
+# status : active | experiment | stopped (libellés dans src/data/site.ts)
+- id: kagu
+  order: 1
+  name: Kagu
+  summary: Supervision auto-hébergée. Déclare ce qui doit tourner, le compare à ce qui tourne, et n'agit que par des gestes nommés, signés et journalisés. Pré-version v0.0.1.
+  status: active
+  stack: [Go, SQLite, Ed25519]
+  repository: https://github.com/ldesfontaine/kagu
+  note: kagu-administrer-sans-perdre-de-vue
+- id: homelab
+  order: 2
+  name: Homelab
+  summary: Services de la famille auto-hébergés sans aucun port ouvert sur la box. OPNsense bare-metal, Proxmox, tunnels WireGuard sortants vers un VPS frontal.
+  status: active
+  stack: [OPNsense, Proxmox, Ansible, WireGuard]
+  note: homelab-presentation
+- id: phantom-ir
+  order: 3
+  name: Phantom-IR
+  summary: Triage d'incident par SSH. Collecte processus et connexions, corrèle, affiche dans une interface terminal. Aucun agent ni fichier déposé sur la cible.
+  status: experiment
+  stack: [Go, SSH]
+  repository: https://github.com/ldesfontaine/phantom-ir
+  note: poc-phantom-presentation
+- id: bientot
+  order: 4
+  name: Bientôt
+  summary: Supervision légère en Go pour petite infrastructure. Développement interrompu, dépôt conservé pour historique.
+  status: stopped
+  stack: [Go, SQLite, HTMX]
+  repository: https://github.com/ldesfontaine/bientot
+  note: bientot-presentation

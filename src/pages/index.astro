@@ -1,0 +1,99 @@
+---
+import { getCollection, getEntry } from "astro:content";
+
+import NoteIndex from "../components/NoteIndex.astro";
+import Portrait from "../components/Portrait.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import { home, labels } from "../data/site";
+import Base from "../layouts/Base.astro";
+import { getNotes } from "../lib/notes";
+import { byOrder } from "../lib/order";
+
+const notes = await getNotes();
+const projects = byOrder(await getCollection("projects"));
+const pad = (value: number) => String(value).padStart(2, "0");
+const isExternal = (href: string) => href.startsWith("http");
+---
+
+<Base>
+  <div class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="label">{home.eyebrow}</p>
+        <h1 class="display" id="hero-title">{home.title}</h1>
+        <p>{home.description}</p>
+      </div>
+      <Portrait class="hero-portrait" caption={home.portraitCaption} />
+    </section>
+
+    <dl class="now">
+      {
+        home.now.map((item) => (
+          <div>
+            <dt class="label">{item.label}</dt>
+            <dd>
+              {item.href ? (
+                <a href={item.href} rel={isExternal(item.href) ? "noopener" : undefined}>
+                  {item.value}
+                </a>
+              ) : (
+                item.value
+              )}
+            </dd>
+            <dd class="muted">{item.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <section class="section" aria-labelledby="notes-title">
+      <SectionHeader
+        index="A"
+        id="notes-title"
+        title={home.notesTitle}
+        link={{ href: "/notes", label: labels.noteCount(notes.length) }}
+      />
+      <NoteIndex notes={notes.slice(0, home.notesLimit)} total={notes.length} />
+    </section>
+
+    <section class="section" aria-labelledby="projects-title">
+      <SectionHeader index="B" id="projects-title" title={home.projectsTitle} />
+      <ol class="project-list">
+        {
+          await Promise.all(
+            projects.map(async (project, position) => {
+              const note = project.data.note && (await getEntry(project.data.note));
+              return (
+                <li>
+                  <span class="label">{pad(position + 1)}</span>
+                  <div class="project-name">
+                    <h3 class="display">{project.data.name}</h3>
+                    <span class="status label" data-status={project.data.status}>
+                      {labels.projectStatus[project.data.status]}
+                    </span>
+                  </div>
+                  <div class="project-summary">
+                    <p>{project.data.summary}</p>
+                    <p class="label">{project.data.stack.join(" · ")}</p>
+                  </div>
+                  <div class="project-links mono">
+                    {note && (
+                      <a href={`/notes/${note.id}`}>
+                        {labels.readNote} <span class="arrow" aria-hidden="true">→</span>
+                      </a>
+                    )}
+                    {project.data.repository && (
+                      <a href={project.data.repository} rel="noopener">
+                        {labels.repository} <span class="arrow" aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            }),
+          )
+        }
+      </ol>
+    </section>
+  </div>
+</Base>

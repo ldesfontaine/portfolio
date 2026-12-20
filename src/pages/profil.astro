@@ -1,0 +1,117 @@
+---
+import { getCollection } from "astro:content";
+
+import Portrait from "../components/Portrait.astro";
+import { Content as AboutStory } from "../data/a-propos.md";
+import { identity, labels, profilePage } from "../data/site";
+import Base from "../layouts/Base.astro";
+import { byOrder } from "../lib/order";
+
+const timeline = byOrder(await getCollection("timeline"));
+const certifications = byOrder(await getCollection("certifications"));
+const { sections } = profilePage;
+
+const contacts = [
+  { label: "Email", value: identity.email, href: `mailto:${identity.email}` },
+  { label: "LinkedIn", value: identity.name, href: identity.linkedin },
+  { label: "GitHub", value: identity.github.replace("https://github.com/", ""), href: identity.github },
+];
+---
+
+<Base title={profilePage.title} description={profilePage.description}>
+  <div class="container">
+    <header class="profile-hero">
+      <div class="profile-hero-copy">
+        <p class="label">{identity.role}</p>
+        <h1 class="display">{identity.name}</h1>
+        <p>{profilePage.intro}</p>
+        <ul class="specialties mono" aria-label="Spécialités">
+          {profilePage.specialties.map((specialty) => <li>{specialty}</li>)}
+        </ul>
+      </div>
+      <Portrait caption={identity.name} />
+    </header>
+
+    <section class="profile-section" aria-labelledby="about-title">
+      <header>
+        <span class="label">01</span>
+        <h2 class="display" id="about-title">{sections.about}</h2>
+      </header>
+      <div class="prose profile-story">
+        <AboutStory />
+      </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="timeline-title">
+      <header>
+        <span class="label">02</span>
+        <h2 class="display" id="timeline-title">{sections.timeline}</h2>
+      </header>
+      <ol class="row-list">
+        {
+          timeline.map((item) => (
+            <li>
+              <span class="label">{item.data.period}</span>
+              <div>
+                <strong>{item.data.title}</strong>
+                <p class="muted">{item.data.subtitle}</p>
+              </div>
+              {item.data.current && <span class="label accent">{labels.current}</span>}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="profile-section" aria-labelledby="certifications-title">
+      <header>
+        <span class="label">03</span>
+        <h2 class="display" id="certifications-title">{sections.certifications}</h2>
+      </header>
+      <ul class="row-list">
+        {
+          certifications.map((certification) => (
+            <li>
+              <strong>{certification.data.name}</strong>
+              <span class="muted">{certification.data.organization}</span>
+              <span class:list={["label", { accent: certification.data.status === "obtained" }]}>
+                {labels.certificationStatus[certification.data.status]}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="profile-section" aria-labelledby="cv-title">
+      <header>
+        <span class="label">04</span>
+        <h2 class="display" id="cv-title">{sections.cv}</h2>
+      </header>
+      <div>
+        <a class="cv-link" href={identity.cv} target="_blank" rel="noopener">
+          {profilePage.cvLabel} <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="contact-title">
+      <header>
+        <span class="label">05</span>
+        <h2 class="display" id="contact-title">{sections.contact}</h2>
+      </header>
+      <ul class="row-list">
+        {
+          contacts.map((contact) => (
+            <li>
+              <span class="label">{contact.label}</span>
+              <a href={contact.href} rel={contact.href.startsWith("http") ? "me noopener" : undefined}>
+                {contact.value}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>

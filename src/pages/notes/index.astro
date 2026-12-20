@@ -1,0 +1,96 @@
+---
+import { getCollection } from "astro:content";
+
+import NoteIndex from "../../components/NoteIndex.astro";
+import { notesPage } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+import { getNotes } from "../../lib/notes";
+import { byOrder } from "../../lib/order";
+
+const notes = await getNotes();
+const themes = byOrder(await getCollection("themes"));
+
+const countFor = (themeId: string) =>
+  notes.filter((note) => note.data.themes.some((theme) => theme.id === themeId)).length;
+
+/** Valeur du filtre « sans thème » : ne peut pas entrer en collision avec un identifiant de thème du YAML. */
+const NO_THEME = "_sans-theme";
+
+const filters = [
+  { value: "", label: notesPage.allLabel, count: notes.length },
+  ...themes.map((theme) => ({
+    value: theme.id,
+    label: theme.data.title,
+    count: countFor(theme.id),
+  })),
+  {
+    value: NO_THEME,
+    label: notesPage.noThemeLabel,
+    count: notes.filter((note) => note.data.themes.length === 0).length,
+  },
+].filter((filter) => filter.count > 0);
+---
+
+<Base title={notesPage.title} description={notesPage.description}>
+  <div class="container">
+    <header class="page-header">
+      <h1 class="display">{notesPage.title}</h1>
+      <p>{notesPage.intro}</p>
+    </header>
+
+    <!-- Sans JavaScript, toutes les Notes restent visibles et le filtre reste masqué. -->
+    <div class="theme-filter mono" role="group" aria-label="Filtrer par thème" data-no-theme={NO_THEME} hidden>
+      {
+        filters.map((filter) => (
+          <button type="button" data-filter={filter.value} aria-pressed="false" aria-controls="notes-list">
+            <span>{filter.label}</span>
+            <span>{filter.count}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div id="notes-list">
+      <NoteIndex notes={notes} total={notes.length} showExcerpt />
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Filtre progressif : lit ?theme=, masque les Notes hors thème et garde l'URL partageable.
+  const group = document.querySelector<HTMLElement>(".theme-filter");
+  const rows = document.querySelectorAll<HTMLElement>("#notes-list li[data-themes]");
+
+  if (group) {
+    const noTheme = group.dataset.noTheme ?? "";
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
+    const known = new Set(buttons.map((button) => button.dataset.filter ?? ""));
+
+    const apply = (filter: string) => {
+      for (const button of buttons) {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      }
+      for (const row of rows) {
+        const themes = (row.dataset.themes ?? "").split(" ").filter(Boolean);
+        const visible =
+          filter === "" || (filter === noTheme ? themes.length === 0 : themes.includes(filter));
+        row.hidden = !visible;
+      }
+    };
+
+    const requested = new URLSearchParams(location.search).get("theme") ?? "";
+    apply(known.has(requested) ? requested : "");
+    group.hidden = false;
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter ?? "";
+        apply(filter);
+        const url = new URL(location.href);
+        if (filter) url.searchParams.set("theme", filter);
+        else url.searchParams.delete("theme");
+        history.replaceState(null, "", url);
+      });
+    }
+  }
+</script>

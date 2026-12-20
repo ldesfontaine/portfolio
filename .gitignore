@@ -1,61 +1,17 @@
-# dependencies
+# dépendances
 /node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
-# build / output
-/.next/
-/out/
-/build
-*.tsbuildinfo
-next-env.d.ts
+# build Astro
+/dist
+/.astro
 
-# cache
-.cache
-.npm
-.eslintcache
-
-# testing
-/coverage
-
-# debug logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env
+# environnement local
 .env
-*.env
-.env*.local
+.env.*
 
-# claude
+# outils
 .claude/
 CLAUDE.md
-
-# misc
 .DS_Store
-*.pem
-.vercel
-
-# payload
-payload.db
-payload.db.bak-*
-payload.db-journal
-*.sqlite
-*.sqlite3
-*.db.pre-restore-*
-*.sqlite.pre-restore-*
-*.sqlite3.pre-restore-*
-portfolio-snapshot-*.tar.gz
-/backups/
-/snapshots/
-/media/*
-!/media/.gitkeep
-
-docs/brand
+.wrangler/
+npm-debug.log*

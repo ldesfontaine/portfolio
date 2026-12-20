@@ -1,0 +1,16 @@
+---
+import { identity } from "../data/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer-inner mono">
+    <span class="muted">© {year} {identity.name}</span>
+    <nav aria-label="Liens externes">
+      <a href={identity.github} rel="me noopener">GitHub</a>
+      <a href={identity.linkedin} rel="me noopener">LinkedIn</a>
+      <a href={`mailto:${identity.email}`}>Email</a>
+    </nav>
+  </div>
+</footer>

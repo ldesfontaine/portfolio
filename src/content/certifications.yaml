@@ -1,0 +1,11 @@
+# Triées par `order` croissant. status : obtained | in-progress | course-only (libellés dans src/data/site.ts)
+- id: secnumacademie
+  order: 1
+  name: ANSSI SecNumacadémie
+  organization: Agence nationale de la sécurité des systèmes d'information
+  status: obtained
+- id: cisco-networking-essentials
+  order: 2
+  name: Cisco Networking Essentials
+  organization: Cisco NetAcad — cours terminé, non certifié
+  status: course-only

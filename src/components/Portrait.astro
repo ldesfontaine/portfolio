@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/lucas-portrait-illustrated.png";
+
+interface Props {
+  caption: string;
+  class?: string;
+  loading?: "eager" | "lazy";
+}
+
+const { caption, class: className, loading = "eager" } = Astro.props;
+---
+
+<figure class:list={["portrait", className]}>
+  <div class="portrait-frame">
+    <Image
+      src={portrait}
+      alt="Portrait illustré de Lucas Desfontaine"
+      widths={[320, 480, 640]}
+      sizes="(max-width: 40rem) 66vw, (max-width: 64rem) 40vw, 22vw"
+      loading={loading}
+      fetchpriority={loading === "eager" ? "high" : "auto"}
+    />
+  </div>
+  <figcaption class="label">
+    <span>Fig. 1</span>
+    <span>{caption}</span>
+  </figcaption>
+</figure>
